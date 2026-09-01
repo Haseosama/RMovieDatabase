@@ -3344,6 +3344,13 @@ begin
     DarkTheme.DarkThemeEnabled := rDisplay.DarkTheme;
     if DarkTheme.DarkThemeEnabled then
     begin
+      { The splash screen is already showing and progressing at this point;
+        theme it now so at least the rest of the startup sequence is dark. }
+      if Assigned(SplashWin) then
+      begin
+        DarkTheme.ApplyDarkTheme(SplashWin);
+        DarkTheme.ForceFullRepaint(SplashWin.Handle);
+      end;
       DarkTheme.ApplyDarkTheme(Self);
       with ListView1 do
       begin

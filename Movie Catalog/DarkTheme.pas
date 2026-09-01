@@ -51,6 +51,23 @@ type
     writes to the real (inherited) field - a standard, safe Delphi idiom. }
   TWinControlAccess = class(TWinControl);
 
+  { OwnerDraw/OnDrawTab/Tabs are likewise only protected on TCustomTabControl
+    itself (TTabControl/TPageControl republish them as published). }
+  TCustomTabControlAccess = class(TCustomTabControl);
+
+  { BevelOuter/BevelInner are only protected on TCustomPanel (TPanel
+    republishes them as published). }
+  TCustomPanelAccess = class(TCustomPanel);
+
+  TDarkTabPainter = class
+  public
+    procedure DrawTab(Control: TCustomTabControl; TabIndex: Integer;
+      const ARect: TRect; Active: Boolean);
+  end;
+
+var
+  TabPainter: TDarkTabPainter;
+
 function SetWindowTheme(hWnd: HWND; pszSubAppName, pszSubIdList: PWideChar): HRESULT; stdcall; external 'uxtheme.dll' name 'SetWindowTheme';
 
 procedure ApplyDarkWindowTheme(AHandle: HWND);
@@ -106,6 +123,29 @@ begin
   end;
 end;
 
+procedure TDarkTabPainter.DrawTab(Control: TCustomTabControl; TabIndex: Integer;
+  const ARect: TRect; Active: Boolean);
+var
+  Caption: string;
+  R: TRect;
+begin
+  R := ARect;
+  with Control.Canvas do
+  begin
+    if Active then
+      Brush.Color := DarkBgEdit
+    else
+      Brush.Color := DarkBgForm;
+    FillRect(R);
+    Font.Color := DarkText;
+    Brush.Style := bsClear;
+    Caption := TCustomTabControlAccess(Control).Tabs[TabIndex];
+    Windows.DrawText(Handle, PChar(Caption), Length(Caption), R,
+      DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+    Brush.Style := bsSolid;
+  end;
+end;
+
 procedure ThemeOneControl(AControl: TControl);
 var
   IsEditLike: Boolean;
@@ -130,6 +170,22 @@ begin
     if (AControl is TShape) and (TShape(AControl).Align = alClient) and
        (TShape(AControl).Pen.Style = psClear) then
       TShape(AControl).Visible := False;
+    { Panel/GroupBox 3D bevels are painted with fixed clBtnHighlight/
+      clBtnShadow system colors, not with the panel's own Color - they'd
+      show up as light edges regardless of any color we set. Flattening
+      them avoids that; the panel's own dark fill still separates areas. }
+    if AControl is TCustomPanel then
+    begin
+      TCustomPanelAccess(AControl).BevelOuter := bvNone;
+      TCustomPanelAccess(AControl).BevelInner := bvNone;
+    end;
+    { Native tab headers (TTabControl/TPageControl) are always OS-drawn in
+      the system's light colors unless we own-draw them ourselves. }
+    if AControl is TCustomTabControl then
+    begin
+      TCustomTabControlAccess(AControl).OwnerDraw := True;
+      TCustomTabControlAccess(AControl).OnDrawTab := TabPainter.DrawTab;
+    end;
   end;
 
   if IsEditLike and (AControl is TWinControl) and TWinControl(AControl).HandleAllocated then
@@ -171,11 +227,13 @@ begin
 end;
 
 initialization
+  TabPainter := TDarkTabPainter.Create;
   base.OnBaseDlgCreate := BaseDlgCreateHook;
   base.OnBaseDlgShow := BaseDlgShowHook;
 
 finalization
   base.OnBaseDlgCreate := nil;
   base.OnBaseDlgShow := nil;
+  TabPainter.Free;
 
 end.
