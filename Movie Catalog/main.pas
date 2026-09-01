@@ -8451,6 +8451,15 @@ begin
   HTMLViewer.Visible := ActionDisplayHTML.Checked;
   TabMovieInfos.Visible := not ActionDisplayHTML.Checked;
   HTMLViewerUpdate;
+  if DarkTheme.DarkThemeEnabled and TabMovieInfos.Visible then
+  begin
+    { TabMovieInfos (tab headers, field combos, memo scrollbars...) is
+      hidden at startup, so it has no real window handles yet when the
+      app is first themed - some of its controls only pick up dark
+      scrollbars/combo buttons/tab colors once genuinely on screen. }
+    DarkTheme.ApplyDarkTheme(TabMovieInfos);
+    DarkTheme.ForceFullRepaint(Handle);
+  end;
   if Sender <> nil then
     CheckAnchorMovieExtras;
 end;
@@ -8534,6 +8543,13 @@ begin
     FrmMovie.Visible := TabMovieInfos.TabIndex = 0;
     FrmMovieCustom.Visible := TabMovieInfos.TabIndex = 1;
     FrmMovieExtras.Visible := TabMovieInfos.TabIndex = 3;
+  end;
+  if DarkTheme.DarkThemeEnabled then
+  begin
+    { Switching sub-tabs here re-parents frames (RemoveControl/InsertControl),
+      which can leave freshly-realized controls unthemed. }
+    DarkTheme.ApplyDarkTheme(TabMovieInfos);
+    DarkTheme.ForceFullRepaint(Handle);
   end;
   if Sender <> nil then
     CheckAnchorMovieExtras;
