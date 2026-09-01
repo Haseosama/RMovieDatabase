@@ -1,7 +1,7 @@
 (************************************************************************
  *                                                                      *
  *   Ant Movie Catalog 4.x                                              *
- *   (C) 2000-2017 Antoine Potten, Mickaël Vanneufville                 *
+ *   (C) 2000-2017 Antoine Potten, Mickaï¿½l Vanneufville                 *
  *   http://www.antp.be/software                                        *
  *                                                                      *
  ************************************************************************
@@ -309,6 +309,7 @@ TSettings = class(TObject)
       rDisplay:               record
         ImagesInMenu:           Boolean;
         OfficeXP:               Boolean;
+        DarkTheme:              Boolean;
         IconSet:                string;
         ColorType:              Integer;
         Logo:                   Boolean;
@@ -1415,6 +1416,7 @@ begin
     begin
       ImagesInMenu := Properties.BoolValue('ImagesInMenu', True);
       OfficeXP := Properties.BoolValue('OfficeXP', False);
+      DarkTheme := Properties.BoolValue('DarkTheme', False);
       if IsThemedXP then
         IconSet := Properties.Value('IconSet', 'Windows XP')
       else
@@ -2087,6 +2089,7 @@ begin
       begin
         Properties.Add('ImagesInMenu', ImagesInMenu);
         Properties.Add('OfficeXP', OfficeXP);
+        Properties.Add('DarkTheme', DarkTheme);
         Properties.Add('IconSet', IconSet);
         Properties.Add('ColorType', ColorType);
         Properties.Add('Logo', Logo);

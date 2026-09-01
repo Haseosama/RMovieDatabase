@@ -1,0 +1,9 @@
+*.dcu
+*.~*
+*.dsk
+*.local
+*.identcache
+Movie Catalog/build/
+Movie Catalog/build_log*.txt
+Movie Catalog/build_final.txt
+7z_log.txt

@@ -1,7 +1,7 @@
 (************************************************************************
  *                                                                      *
  *   Ant Movie Catalog 4.x                                              *
- *   (C) 2000-2017 Antoine Potten, Mickaël Vanneufville                 *
+ *   (C) 2000-2017 Antoine Potten, Mickaï¿½l Vanneufville                 *
  *   http://www.antp.be/software                                        *
  *                                                                      *
  ************************************************************************
@@ -116,6 +116,7 @@ type
     CBMenuImages: TCheckBox;
     CBMovieNumColumn: TCheckBox;
     CBOfficeXP: TCheckBox;
+    CBDarkTheme: TCheckBox;
     CBOpenExportedFile: TCheckBox;
     CBPicImportGetInfoNoAsk: TCheckBox;
     CBPrefixes: TCheckBox;
@@ -600,6 +601,7 @@ begin
     with rDisplay do
     begin
       CBOfficeXP.Checked := OfficeXP;
+      CBDarkTheme.Checked := DarkTheme;
       cbxIconSet.ItemIndex := cbxIconSet.Items.IndexOf(IconSet);
       if cbxIconSet.ItemIndex = -1 then
         cbxIconSet.ItemIndex := 0;
@@ -857,6 +859,7 @@ begin
     begin
       ImagesInMenu := cbMenuImages.checked;
       OfficeXP := CBOfficeXP.Checked;
+      DarkTheme := CBDarkTheme.Checked;
       IconSet := cbxIconSet.Text;
       ColorType := cbxColorType.ItemIndex;
       Logo := cbLogo.Checked;

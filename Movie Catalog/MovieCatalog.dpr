@@ -1,7 +1,7 @@
 (************************************************************************
  *                                                                      *
  *   Ant Movie Catalog 4.x                                              *
- *   (C) 2000-2018 Antoine Potten, Mickaël Vanneufville                 *
+ *   (C) 2000-2018 Antoine Potten, Mickaï¿½l Vanneufville                 *
  *   http://www.antp.be/software                                        *
  *                                                                      *
  ************************************************************************
@@ -51,6 +51,8 @@ uses
   SysUtils,
   Controls,
   Windows,
+  TBXAntDarkTheme in 'TBXAntDarkTheme.pas',
+  DarkTheme in 'DarkTheme.pas',
   Global in 'Global.pas',
   main in 'main.pas' {MainWindow},
   options in 'options.pas' {OptionsWin},

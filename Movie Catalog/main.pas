@@ -1,7 +1,7 @@
 (************************************************************************
  *                                                                      *
  *   Ant Movie Catalog 4.x                                              *
- *   (C) 2000-2018 Antoine Potten, Mickaël Vanneufville                 *
+ *   (C) 2000-2018 Antoine Potten, Mickaï¿½l Vanneufville                 *
  *   http://www.antp.be/software                                        *
  *                                                                      *
  ************************************************************************
@@ -886,8 +886,9 @@ uses
   rmkGradient, rmkFunctions,
 
   {$IFNDEF DISABLETHEMES}
-  TBXOfficeXPTheme,
+  TBXOfficeXPTheme, TBXAntDarkTheme,
   {$ENDIF}
+  DarkTheme,
 
   functions_str, functions_sys, functions_video, functions_files, functions_gui,
   functions_xml, functions_img,
@@ -3333,11 +3334,42 @@ begin
     FrmMovieExtras.Init;
 
     {$IFNDEF DISABLETHEMES}
-    if rDisplay.OfficeXP then
+    if rDisplay.DarkTheme then
+      TBXSwitcher1.Theme := 'AntDark'
+    else if rDisplay.OfficeXP then
       TBXSwitcher1.Theme := 'OfficeXP'
     else
       TBXSwitcher1.Theme := 'Default';
     {$ENDIF}
+    DarkTheme.DarkThemeEnabled := rDisplay.DarkTheme;
+    if DarkTheme.DarkThemeEnabled then
+    begin
+      DarkTheme.ApplyDarkTheme(Self);
+      with ListView1 do
+      begin
+        BkColor := DarkTheme.DarkBgEdit;
+        TextColor := DarkTheme.DarkText;
+        LinesColor := DarkTheme.DarkBorder;
+        DivLinesColor := DarkTheme.DarkBorder;
+        HeaderColor := DarkTheme.DarkBgForm;
+        FocusedSelectColor := DarkTheme.DarkSelection;
+        FocusedSelectTextColor := DarkTheme.DarkSelText;
+        HideSelectColor := DarkTheme.DarkBgForm;
+        HideSelectTextColor := DarkTheme.DarkText;
+        TrackColor := DarkTheme.DarkSelection;
+      end;
+      with ThumbsViewer do
+      begin
+        Color := DarkTheme.DarkBgEdit;
+        ColorSel := DarkTheme.DarkSelection;
+        ColorLines := DarkTheme.DarkBorder;
+      end;
+      with HTMLViewer do
+      begin
+        DefBackground := DarkTheme.DarkBgForm;
+        DefFontColor := DarkTheme.DarkText;
+      end;
+    end;
 
 
     { --- Comboboxes --- }

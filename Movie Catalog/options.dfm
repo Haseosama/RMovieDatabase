@@ -282,10 +282,20 @@ inherited OptionsWin: TOptionsWin
         Width = 442
         Height = 17
         Anchors = [akLeft, akTop, akRight]
-        Caption = 
+        Caption =
           'Activate scrolling of item under pointer instead of selected ite' +
           'm'
         TabOrder = 9
+      end
+      object CBDarkTheme: TCheckBox
+        Left = 8
+        Top = 272
+        Width = 442
+        Height = 17
+        Hint = '|Requires restarting the program'
+        Anchors = [akLeft, akTop, akRight]
+        Caption = 'Dark theme (requires restart)'
+        TabOrder = 10
       end
     end
     object TabSheetToolbar: TTabSheet

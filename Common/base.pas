@@ -52,6 +52,16 @@ type
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
 
+type
+  TBaseDlgHookProc = procedure(Sender: TObject);
+
+var
+  { Optional hook an application can assign to customize every TBaseDlg right
+    after creation (e.g. to apply a UI theme), without this shared unit
+    depending on that application's own units. Nil by default: no-op.
+    Plain procedure (not "of object"): the hook lives in a unit, not a class. }
+  OnBaseDlgCreate: TBaseDlgHookProc;
+
 implementation
 
 {$R *.dfm}
@@ -84,6 +94,7 @@ begin
   end;
   Font.Name := Graphics.DefFontData.Name;
   Font.Charset := Graphics.DefFontData.Charset;
+  if Assigned(OnBaseDlgCreate) then OnBaseDlgCreate(Self);
 end;
 
 {-------------------------------------------------------------------------------
