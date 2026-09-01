@@ -128,6 +128,8 @@ procedure TDarkTabPainter.DrawTab(Control: TCustomTabControl; TabIndex: Integer;
 var
   Caption: string;
   R: TRect;
+  TabsList: TStrings;
+  X, Y: Integer;
 begin
   R := ARect;
   with Control.Canvas do
@@ -138,11 +140,22 @@ begin
       Brush.Color := DarkBgForm;
     Brush.Style := bsSolid;
     FillRect(R);
-    Caption := TCustomTabControlAccess(Control).Tabs[TabIndex];
-    SetBkMode(Handle, TRANSPARENT);
-    SetTextColor(Handle, ColorToRGB(DarkText));
-    Windows.DrawText(Handle, PChar(Caption), Length(Caption), R,
-      DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+
+    TabsList := TCustomTabControlAccess(Control).Tabs;
+    if (TabIndex >= 0) and (TabIndex < TabsList.Count) then
+      Caption := TabsList[TabIndex]
+    else
+      Caption := '';
+
+    { Plain Delphi Canvas API (Font.Color + TextOut) rather than raw
+      SetTextColor/DrawText - keeps the font/color state entirely inside
+      TCanvas's own bookkeeping instead of racing its DC synchronization. }
+    Font.Color := DarkText;
+    Brush.Style := bsClear;
+    X := R.Left + ((R.Right - R.Left) - TextWidth(Caption)) div 2;
+    Y := R.Top + ((R.Bottom - R.Top) - TextHeight(Caption)) div 2;
+    TextOut(X, Y, Caption);
+    Brush.Style := bsSolid;
   end;
 end;
 
