@@ -153,8 +153,12 @@ begin
       elsewhere in the app. }
   end;
 
-  if IsEditLike and (AControl is TWinControl) and TWinControl(AControl).HandleAllocated then
-    ApplyDarkWindowTheme(TWinControl(AControl).Handle);
+  { ApplyDarkWindowTheme (SetWindowTheme 'DarkMode_Explorer') is deliberately
+    NOT applied here: on a native TCustomTreeView (e.g. the Preferences
+    dialog's navigation tree) it causes a runtime error 217 (invalid
+    pointer operation) deep inside VCL's own TCustomTreeView.CustomDrawItem,
+    apparently reached on app shutdown - a genuine crash outweighs the
+    cosmetic gain of an OS-dark-styled native scrollbar/header. }
 end;
 
 procedure ApplyDarkTheme(AControl: TControl);
