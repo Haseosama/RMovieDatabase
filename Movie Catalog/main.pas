@@ -132,6 +132,9 @@ type
     ActionMovieSelCheck: TAction;
     ActionMovieSelGroup: TAction;
     ActionMovieSelUncheck: TAction;
+    ActionFindDuplicates: TAction;
+    ActionSelectNoPicture: TAction;
+    ActionSelectNoDescription: TAction;
     ActionMovieStats: TAction;
     ActionMovieUncheck: TAction;
     ActionMovieUndo: TAction;
@@ -499,6 +502,9 @@ type
     procedure ActionMovieSelGroupExecute(Sender: TObject);
     procedure ActionMovieSelCheckExecute(Sender: TObject);
     procedure ActionMovieSelUncheckExecute(Sender: TObject);
+    procedure ActionFindDuplicatesExecute(Sender: TObject);
+    procedure ActionSelectNoPictureExecute(Sender: TObject);
+    procedure ActionSelectNoDescriptionExecute(Sender: TObject);
     procedure ActionMovieCheckExecute(Sender: TObject);
     procedure ActionMovieUncheckExecute(Sender: TObject);
     procedure ActionMovieSelTaggedExecute(Sender: TObject);
@@ -713,6 +719,7 @@ type
 
     procedure EnsureVisibleListView1(Item: TElTreeItem);
     procedure ListView1EnsureVisiblePlus;
+    procedure SelectMovieByRef(AMovie: TMovie);
 
     function OpenItem(const Item: TElTreeItem): integer;
     procedure UpdateCurrentItem;
@@ -5794,6 +5801,176 @@ begin
     ListView1EnsureVisiblePlus;
     ListView1AfterSelectionChange(nil);
   end;
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+// Selects every list row for a given movie (a movie can appear more than
+// once in the list, e.g. under several groups), expanding its parent
+// group(s) as needed. Mirrors the selection idiom used by the other
+// "Select ..." actions (first match becomes the focused item, the rest get
+// added to the selection).
+procedure TMainWindow.SelectMovieByRef(AMovie: TMovie);
+var
+  k: Integer;
+  Itm: TElTreeItem;
+begin
+  for k := 0 to AMovie._listItems.Count - 1 do
+  begin
+    Itm := TElTreeItem(AMovie._listItems[k]);
+    if not Itm.Selected then
+    begin
+      if (Itm.Parent <> nil) and (not Itm.Parent.Expanded) then
+        Itm.Parent.Expanded := True;
+      if ListView1.SelectedCount = 0 then
+        ListView1.ItemFocused := Itm
+      else
+        Itm.Selected := True;
+    end;
+  end;
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+procedure TMainWindow.ActionFindDuplicatesExecute(Sender: TObject);
+var
+  i, j: Integer;
+  Movie: TMovie;
+  Key: string;
+  Map: TStringList;
+  Bucket: TList;
+  MovieCount, GroupCount: Integer;
+begin
+  FullExpandOrCollapse := True;
+  ListView1.Items.BeginUpdate;
+  try
+    ListView1.DeselectAll;
+    Map := TStringList.Create;
+    try
+      Map.Sorted := True;
+      for i := 0 to MovieList.Count - 1 do
+      begin
+        Movie := MovieList.Items[i];
+        Key := Trim(AnsiLowerCase(Movie.strOriginalTitle));
+        if Key = '' then Continue;
+        if not Map.Find(Key, j) then
+        begin
+          Bucket := TList.Create;
+          Map.AddObject(Key, Bucket);
+        end else
+          Bucket := TList(Map.Objects[j]);
+        Bucket.Add(Movie);
+      end;
+      MovieCount := 0;
+      GroupCount := 0;
+      for i := 0 to Map.Count - 1 do
+      begin
+        Bucket := TList(Map.Objects[i]);
+        if Bucket.Count > 1 then
+        begin
+          Inc(GroupCount);
+          for j := 0 to Bucket.Count - 1 do
+          begin
+            SelectMovieByRef(TMovie(Bucket[j]));
+            Inc(MovieCount);
+          end;
+        end;
+      end;
+    finally
+      for i := 0 to Map.Count - 1 do
+        TList(Map.Objects[i]).Free;
+      Map.Free;
+    end;
+  finally
+    ListView1.Items.EndUpdate;
+    FullExpandOrCollapse := False;
+  end;
+  ThumbsViewer.CalcView(True);
+  ThumbsViewer.Invalidate;
+  ListView1EnsureVisiblePlus;
+  ListView1AfterSelectionChange(nil);
+  if MovieCount = 0 then
+    MessageWin.Execute('Aucun doublon trouvé (même titre original).', mtInformation, [mbOk])
+  else
+    MessageWin.Execute(Format(
+      '%d film(s) sélectionné(s), répartis en %d groupe(s) de doublons (même titre original).',
+      [MovieCount, GroupCount]), mtInformation, [mbOk]);
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+procedure TMainWindow.ActionSelectNoPictureExecute(Sender: TObject);
+var
+  i, MovieCount: Integer;
+  Movie: TMovie;
+begin
+  FullExpandOrCollapse := True;
+  ListView1.Items.BeginUpdate;
+  try
+    ListView1.DeselectAll;
+    MovieCount := 0;
+    for i := 0 to MovieList.Count - 1 do
+    begin
+      Movie := MovieList.Items[i];
+      if (Movie.Picture = nil) or (Movie.Picture.PicPath = '') then
+      begin
+        SelectMovieByRef(Movie);
+        Inc(MovieCount);
+      end;
+    end;
+  finally
+    ListView1.Items.EndUpdate;
+    FullExpandOrCollapse := False;
+  end;
+  ThumbsViewer.CalcView(True);
+  ThumbsViewer.Invalidate;
+  ListView1EnsureVisiblePlus;
+  ListView1AfterSelectionChange(nil);
+  if MovieCount = 0 then
+    MessageWin.Execute('Tous les films ont une jaquette.', mtInformation, [mbOk])
+  else
+    MessageWin.Execute(Format('%d film(s) sans jaquette sélectionné(s).', [MovieCount]),
+      mtInformation, [mbOk]);
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+procedure TMainWindow.ActionSelectNoDescriptionExecute(Sender: TObject);
+var
+  i, MovieCount: Integer;
+  Movie: TMovie;
+begin
+  FullExpandOrCollapse := True;
+  ListView1.Items.BeginUpdate;
+  try
+    ListView1.DeselectAll;
+    MovieCount := 0;
+    for i := 0 to MovieList.Count - 1 do
+    begin
+      Movie := MovieList.Items[i];
+      if Trim(Movie.strDescription) = '' then
+      begin
+        SelectMovieByRef(Movie);
+        Inc(MovieCount);
+      end;
+    end;
+  finally
+    ListView1.Items.EndUpdate;
+    FullExpandOrCollapse := False;
+  end;
+  ThumbsViewer.CalcView(True);
+  ThumbsViewer.Invalidate;
+  ListView1EnsureVisiblePlus;
+  ListView1AfterSelectionChange(nil);
+  if MovieCount = 0 then
+    MessageWin.Execute('Tous les films ont une description.', mtInformation, [mbOk])
+  else
+    MessageWin.Execute(Format('%d film(s) sans description sélectionné(s).', [MovieCount]),
+      mtInformation, [mbOk]);
 end;
 
 {-------------------------------------------------------------------------------

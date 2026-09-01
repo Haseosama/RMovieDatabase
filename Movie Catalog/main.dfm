@@ -2119,6 +2119,27 @@ object MainWindow: TMainWindow
       Hint = 'Select unchecked|Select only the movies that are not checked'
       OnExecute = ActionMovieSelUncheckExecute
     end
+    object ActionFindDuplicates: TAction
+      Category = 'Movie'
+      Caption = 'Doublons (m'#234'me titre original)'
+      Hint = 'Rechercher les doublons|S'#233'lectionne les films qui partagent le ' +
+        'm'#234'me titre original'
+      OnExecute = ActionFindDuplicatesExecute
+    end
+    object ActionSelectNoPicture: TAction
+      Category = 'Movie'
+      Caption = 'Sans jaquette'
+      Hint = 'Films sans jaquette|S'#233'lectionne les films qui n'#39'ont pas de jaqu' +
+        'ette'
+      OnExecute = ActionSelectNoPictureExecute
+    end
+    object ActionSelectNoDescription: TAction
+      Category = 'Movie'
+      Caption = 'Sans description'
+      Hint = 'Films sans description|S'#233'lectionne les films dont la descriptio' +
+        'n est vide'
+      OnExecute = ActionSelectNoDescriptionExecute
+    end
     object ActionPicSaveAs: TAction
       Category = 'Picture'
       Caption = 'Save &as...'
@@ -2439,6 +2460,15 @@ object MainWindow: TMainWindow
         Action = ActionMovieSelUncheck
       end
       object MnuMlp__5: TTBXSeparatorItem
+      end
+      object MnuMlpDup: TTBXItem
+        Action = ActionFindDuplicates
+      end
+      object MnuMlpNoPic: TTBXItem
+        Action = ActionSelectNoPicture
+      end
+      object MnuMlpNoDesc: TTBXItem
+        Action = ActionSelectNoDescription
       end
     end
     object MnuMlp__3: TTBXSeparatorItem
