@@ -3357,6 +3357,10 @@ begin
         HideSelectColor := DarkTheme.DarkBgForm;
         HideSelectTextColor := DarkTheme.DarkText;
         TrackColor := DarkTheme.DarkSelection;
+        VertScrollBarStyles.Color := DarkTheme.DarkBgForm;
+        VertScrollBarStyles.ArrowColor := DarkTheme.DarkText;
+        HorzScrollBarStyles.Color := DarkTheme.DarkBgForm;
+        HorzScrollBarStyles.ArrowColor := DarkTheme.DarkText;
       end;
       with ThumbsViewer do
       begin
@@ -6212,6 +6216,13 @@ procedure TMainWindow.FormShow(Sender: TObject);
 var
   s, FileToOpen: string;
 begin
+  if DarkTheme.DarkThemeEnabled then
+  begin
+    { Theme these now (before the catalog opens below) so even the first
+      "loading catalog" progress dialog of the session shows up dark. }
+    DarkTheme.ApplyDarkTheme(MessageWin);
+    DarkTheme.ApplyDarkTheme(ProgressWin);
+  end;
   SplashWin.ProgressBar1.Position := 51;
   SplashWin.ProgressBar1.Position := 50;
   Application.ProcessMessages;
@@ -6250,6 +6261,27 @@ begin
   CheckAnchorMovieExtras;
   if not ActionDisplayHTML.Checked then
     TabMovieInfos.Visible := True;
+  if DarkTheme.DarkThemeEnabled then
+  begin
+    DarkTheme.ApplyDarkTheme(Self);
+    with ListView1 do
+    begin
+      VertScrollBarStyles.Color := DarkTheme.DarkBgForm;
+      VertScrollBarStyles.ArrowColor := DarkTheme.DarkText;
+      VertScrollBarStyles.BarColor := DarkTheme.DarkBorder;
+      HorzScrollBarStyles.Color := DarkTheme.DarkBgForm;
+      HorzScrollBarStyles.ArrowColor := DarkTheme.DarkText;
+      HorzScrollBarStyles.BarColor := DarkTheme.DarkBorder;
+      DarkTheme.ApplyDarkWindowTheme(Handle);
+    end;
+    with HTMLViewer do
+    begin
+      DefBackground := DarkTheme.DarkBgForm;
+      DefFontColor := DarkTheme.DarkText;
+    end;
+    HTMLViewerUpdate;
+    DarkTheme.ForceFullRepaint(Handle);
+  end;
 end;
 
 {-------------------------------------------------------------------------------
@@ -9116,7 +9148,13 @@ begin
   end
   else
   begin
-    Result := Settings.rOptions.rMovieInformation.HTMLNoMoviePage;
+    { HTMLNoMoviePage is a complete document with its own <body bgcolor=...>
+      (persisted from Settings, defaulting to a light system color) - so it
+      must be replaced outright, not wrapped, to go dark. }
+    if DarkTheme.DarkThemeEnabled then
+      Result := '<html><head></head><body bgcolor="#2D2D30"></body></html>'
+    else
+      Result := Settings.rOptions.rMovieInformation.HTMLNoMoviePage;
   end;
 end;
 

@@ -41,6 +41,16 @@ procedure ApplyDarkWindowTheme(AHandle: HWND);
 
 implementation
 
+type
+  { TWinControl.Color is only *protected* - most concrete descendants
+    (TPanel, TForm, TEdit...) republish it as published, but some internal
+    ones (e.g. THTMLViewer's inner TPaintPanel rendering surface) don't, so
+    RTTI-based property lookup silently finds nothing on those. Casting
+    through a same-unit descendant of TWinControl gives compile-time access
+    to the protected property regardless of the object's real class, and
+    writes to the real (inherited) field - a standard, safe Delphi idiom. }
+  TWinControlAccess = class(TWinControl);
+
 function SetWindowTheme(hWnd: HWND; pszSubAppName, pszSubIdList: PWideChar): HRESULT; stdcall; external 'uxtheme.dll' name 'SetWindowTheme';
 
 procedure ApplyDarkWindowTheme(AHandle: HWND);
@@ -60,16 +70,10 @@ begin
     RDW_INVALIDATE or RDW_ERASE or RDW_ALLCHILDREN or RDW_UPDATENOW);
 end;
 
-{ Sets a TColor-typed published property by name, if the object has one.
-  Works across the many VCL classes that each redeclare Color/Font at a
-  different point in their hierarchy, without needing to know which. }
-procedure SetColorProp(AObject: TObject; const APropName: string; AColor: TColor);
-var
-  PropInfo: PPropInfo;
+procedure SetControlColor(AControl: TControl; AColor: TColor);
 begin
-  PropInfo := GetPropInfo(AObject, APropName);
-  if (PropInfo <> nil) and (PropInfo^.PropType^^.Kind = tkInteger) then
-    SetOrdProp(AObject, PropInfo, AColor);
+  if AControl is TWinControl then
+    TWinControlAccess(AControl).Color := AColor;
 end;
 
 procedure SetFontColor(AObject: TObject; AColor: TColor);
@@ -113,10 +117,10 @@ begin
     (AControl is TCustomListView) or (AControl is TCustomTreeView);
 
   if IsEditLike then
-    SetColorProp(AControl, 'Color', DarkBgEdit)
+    SetControlColor(AControl, DarkBgEdit)
   else
   begin
-    SetColorProp(AControl, 'Color', DarkBgForm);
+    SetControlColor(AControl, DarkBgForm);
     SetBrushColor(AControl, DarkBgForm);
     { A plain full-cover decorative TShape (no border, filling its whole
       parent) is only ever there to paint a flat background - and doesn't
