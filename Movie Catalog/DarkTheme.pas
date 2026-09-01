@@ -14,7 +14,7 @@ interface
 
 uses
   Windows, Classes, SysUtils, Graphics, Controls, Forms, StdCtrls, ExtCtrls,
-  ComCtrls, CheckLst, TypInfo, base;
+  ComCtrls, CheckLst, TypInfo, base, messageform;
 
 const
   DarkBgForm     = TColor($2D2D30); // dialogs, panels, group boxes
@@ -136,13 +136,13 @@ begin
       Brush.Color := DarkBgEdit
     else
       Brush.Color := DarkBgForm;
+    Brush.Style := bsSolid;
     FillRect(R);
-    Font.Color := DarkText;
-    Brush.Style := bsClear;
     Caption := TCustomTabControlAccess(Control).Tabs[TabIndex];
+    SetBkMode(Handle, TRANSPARENT);
+    SetTextColor(Handle, ColorToRGB(DarkText));
     Windows.DrawText(Handle, PChar(Caption), Length(Caption), R,
       DT_CENTER or DT_VCENTER or DT_SINGLELINE);
-    Brush.Style := bsSolid;
   end;
 end;
 
@@ -226,14 +226,25 @@ begin
     ForceFullRepaint(TWinControl(Sender).Handle);
 end;
 
+procedure MessageWinShowHook(Sender: TObject);
+begin
+  if DarkThemeEnabled and (Sender is TWinControl) then
+  begin
+    ApplyDarkTheme(TControl(Sender));
+    ForceFullRepaint(TWinControl(Sender).Handle);
+  end;
+end;
+
 initialization
   TabPainter := TDarkTabPainter.Create;
   base.OnBaseDlgCreate := BaseDlgCreateHook;
   base.OnBaseDlgShow := BaseDlgShowHook;
+  messageform.OnMessageWinShow := MessageWinShowHook;
 
 finalization
   base.OnBaseDlgCreate := nil;
   base.OnBaseDlgShow := nil;
+  messageform.OnMessageWinShow := nil;
   TabPainter.Free;
 
 end.

@@ -24,7 +24,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  ExtCtrls, ComCtrls, StdCtrls, AntCorelButton;
+  ExtCtrls, ComCtrls, StdCtrls, AntCorelButton, DarkTheme;
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
@@ -143,6 +143,11 @@ end;
 
 procedure TProgressWin.FormShow(Sender: TObject);
 begin
+  if DarkTheme.DarkThemeEnabled then
+  begin
+    DarkTheme.ApplyDarkTheme(Self);
+    DarkTheme.ForceFullRepaint(Handle);
+  end;
   Screen.Cursor := crHourGlass;
   FCaller.Enabled := False;
   Application.ProcessMessages;

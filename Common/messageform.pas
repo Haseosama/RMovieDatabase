@@ -1,6 +1,6 @@
 (************************************************************************
  *                                                                      *
- *   (C) 2002-2017 Antoine Potten, Mickaël Vanneufville                 *
+ *   (C) 2002-2017 Antoine Potten, Mickaï¿½l Vanneufville                 *
  *   http://www.antp.be/software                                        *
  *                                                                      *
  ************************************************************************
@@ -89,6 +89,15 @@ type
 const
   FirstBtn = 4;
 
+type
+  TMessageWinHookProc = procedure(Sender: TObject);
+
+var
+  { Optional hook an application can assign to customize this form right
+    after it's shown (e.g. to apply a UI theme), without this shared unit
+    depending on that application's own units. Nil by default: no-op. }
+  OnMessageWinShow: TMessageWinHookProc;
+
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
@@ -146,6 +155,7 @@ end;
 
 procedure TMessageWin.FormShow(Sender: TObject);
 begin
+  if Assigned(OnMessageWinShow) then OnMessageWinShow(Self);
   if btn1.Default then
     btn1.SetFocus
   else if btn2.Default then

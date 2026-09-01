@@ -6223,13 +6223,6 @@ procedure TMainWindow.FormShow(Sender: TObject);
 var
   s, FileToOpen: string;
 begin
-  if DarkTheme.DarkThemeEnabled then
-  begin
-    { Theme these now (before the catalog opens below) so even the first
-      "loading catalog" progress dialog of the session shows up dark. }
-    DarkTheme.ApplyDarkTheme(MessageWin);
-    DarkTheme.ApplyDarkTheme(ProgressWin);
-  end;
   SplashWin.ProgressBar1.Position := 51;
   SplashWin.ProgressBar1.Position := 50;
   Application.ProcessMessages;
