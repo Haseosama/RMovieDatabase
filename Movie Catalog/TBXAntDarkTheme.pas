@@ -1912,7 +1912,13 @@ finalization
 initialization
   RegisterTBXTheme('AntDark', TTBXAntDarkTheme);
 
-finalization
-  UnregisterTBXTheme('AntDark');
+{ Deliberately no UnregisterTBXTheme call here: the app's toolbars/switcher
+  may still hold a live reference to this theme instance right up to the
+  point units get finalized on exit, and TBXThemes.UnregisterTBXTheme does a
+  raw array Move/shrink on its global theme list without checking whether
+  the entry being removed is still in use - unregistering here corrupted
+  something in that shared structure and crashed with a runtime error 217
+  during shutdown. Simply leaving the registration in place until process
+  exit (the OS reclaims everything anyway) sidesteps that entirely. }
 
 end.
