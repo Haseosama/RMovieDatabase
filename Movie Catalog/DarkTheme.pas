@@ -51,22 +51,9 @@ type
     writes to the real (inherited) field - a standard, safe Delphi idiom. }
   TWinControlAccess = class(TWinControl);
 
-  { OwnerDraw/OnDrawTab/Tabs are likewise only protected on TCustomTabControl
-    itself (TTabControl/TPageControl republish them as published). }
-  TCustomTabControlAccess = class(TCustomTabControl);
-
   { BevelOuter/BevelInner are only protected on TCustomPanel (TPanel
     republishes them as published). }
   TCustomPanelAccess = class(TCustomPanel);
-
-  TDarkTabPainter = class
-  public
-    procedure DrawTab(Control: TCustomTabControl; TabIndex: Integer;
-      const ARect: TRect; Active: Boolean);
-  end;
-
-var
-  TabPainter: TDarkTabPainter;
 
 function SetWindowTheme(hWnd: HWND; pszSubAppName, pszSubIdList: PWideChar): HRESULT; stdcall; external 'uxtheme.dll' name 'SetWindowTheme';
 
@@ -123,42 +110,6 @@ begin
   end;
 end;
 
-procedure TDarkTabPainter.DrawTab(Control: TCustomTabControl; TabIndex: Integer;
-  const ARect: TRect; Active: Boolean);
-var
-  Caption: string;
-  R: TRect;
-  TabsList: TStrings;
-  X, Y: Integer;
-begin
-  R := ARect;
-  with Control.Canvas do
-  begin
-    if Active then
-      Brush.Color := DarkBgEdit
-    else
-      Brush.Color := DarkBgForm;
-    Brush.Style := bsSolid;
-    FillRect(R);
-
-    TabsList := TCustomTabControlAccess(Control).Tabs;
-    if (TabIndex >= 0) and (TabIndex < TabsList.Count) then
-      Caption := TabsList[TabIndex]
-    else
-      Caption := '';
-
-    { Plain Delphi Canvas API (Font.Color + TextOut) rather than raw
-      SetTextColor/DrawText - keeps the font/color state entirely inside
-      TCanvas's own bookkeeping instead of racing its DC synchronization. }
-    Font.Color := DarkText;
-    Brush.Style := bsClear;
-    X := R.Left + ((R.Right - R.Left) - TextWidth(Caption)) div 2;
-    Y := R.Top + ((R.Bottom - R.Top) - TextHeight(Caption)) div 2;
-    TextOut(X, Y, Caption);
-    Brush.Style := bsSolid;
-  end;
-end;
-
 procedure ThemeOneControl(AControl: TControl);
 var
   IsEditLike: Boolean;
@@ -192,13 +143,14 @@ begin
       TCustomPanelAccess(AControl).BevelOuter := bvNone;
       TCustomPanelAccess(AControl).BevelInner := bvNone;
     end;
-    { Native tab headers (TTabControl/TPageControl) are always OS-drawn in
-      the system's light colors unless we own-draw them ourselves. }
-    if AControl is TCustomTabControl then
-    begin
-      TCustomTabControlAccess(AControl).OwnerDraw := True;
-      TCustomTabControlAccess(AControl).OnDrawTab := TabPainter.DrawTab;
-    end;
+    { Native tab headers (TTabControl/TPageControl, e.g. the movie-fields
+      view's MovieFields/CustomFields/AllFields/Extras strip) are always
+      OS-drawn. Owner-drawing them to go dark turned out unreliable in this
+      codebase - the native control never issued the paint notification
+      here despite OwnerDraw/OnDrawTab being correctly set, through several
+      fix attempts - so they're left native/light, keeping the caption text
+      legible; same tradeoff as the native push buttons and spin controls
+      elsewhere in the app. }
   end;
 
   if IsEditLike and (AControl is TWinControl) and TWinControl(AControl).HandleAllocated then
@@ -249,7 +201,6 @@ begin
 end;
 
 initialization
-  TabPainter := TDarkTabPainter.Create;
   base.OnBaseDlgCreate := BaseDlgCreateHook;
   base.OnBaseDlgShow := BaseDlgShowHook;
   messageform.OnMessageWinShow := MessageWinShowHook;
@@ -258,6 +209,5 @@ finalization
   base.OnBaseDlgCreate := nil;
   base.OnBaseDlgShow := nil;
   messageform.OnMessageWinShow := nil;
-  TabPainter.Free;
 
 end.
