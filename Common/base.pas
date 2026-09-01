@@ -61,6 +61,9 @@ var
     depending on that application's own units. Nil by default: no-op.
     Plain procedure (not "of object"): the hook lives in a unit, not a class. }
   OnBaseDlgCreate: TBaseDlgHookProc;
+  { Same idea, called from FormShow - some visual fixups (e.g. forcing a
+    repaint) only stick once the window is actually on screen. }
+  OnBaseDlgShow: TBaseDlgHookProc;
 
 implementation
 
@@ -128,7 +131,7 @@ end;
 
 procedure TBaseDlg.FormShow(Sender: TObject);
 begin
-  //
+  if Assigned(OnBaseDlgShow) then OnBaseDlgShow(Self);
 end;
 
 {-------------------------------------------------------------------------------

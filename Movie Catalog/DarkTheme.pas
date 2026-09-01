@@ -13,8 +13,8 @@ unit DarkTheme;
 interface
 
 uses
-  Windows, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls, ComCtrls,
-  CheckLst, TypInfo, base;
+  Windows, Classes, SysUtils, Graphics, Controls, Forms, StdCtrls, ExtCtrls,
+  ComCtrls, CheckLst, TypInfo, base;
 
 const
   DarkBgForm     = TColor($2D2D30); // dialogs, panels, group boxes
@@ -32,6 +32,9 @@ var
 // all of its child controls. No-op when DarkThemeEnabled is False.
 procedure ApplyDarkTheme(AControl: TControl);
 
+// Forces an immediate, recursive repaint of a window and all its children.
+procedure ForceFullRepaint(AHandle: HWND);
+
 // Applies Windows' native dark scrollbar/header rendering to a control's
 // handle, when supported by the OS. Harmless no-op otherwise.
 procedure ApplyDarkWindowTheme(AHandle: HWND);
@@ -48,6 +51,13 @@ begin
   except
     // Older Windows without dark mode support: ignore.
   end;
+end;
+
+procedure ForceFullRepaint(AHandle: HWND);
+begin
+  if AHandle = 0 then Exit;
+  RedrawWindow(AHandle, nil, 0,
+    RDW_INVALIDATE or RDW_ERASE or RDW_ALLCHILDREN or RDW_UPDATENOW);
 end;
 
 { Sets a TColor-typed published property by name, if the object has one.
@@ -108,6 +118,14 @@ begin
   begin
     SetColorProp(AControl, 'Color', DarkBgForm);
     SetBrushColor(AControl, DarkBgForm);
+    { A plain full-cover decorative TShape (no border, filling its whole
+      parent) is only ever there to paint a flat background - and doesn't
+      reliably repaint itself the first time its Brush.Color changes, since
+      it has no window handle of its own to invalidate. Hiding it lets the
+      parent's own (reliably-repainting) Color show through instead. }
+    if (AControl is TShape) and (TShape(AControl).Align = alClient) and
+       (TShape(AControl).Pen.Style = psClear) then
+      TShape(AControl).Visible := False;
   end;
 
   if IsEditLike and (AControl is TWinControl) and TWinControl(AControl).HandleAllocated then
@@ -138,10 +156,22 @@ begin
   ApplyDarkTheme(TControl(Sender));
 end;
 
+procedure BaseDlgShowHook(Sender: TObject);
+begin
+  { At FormCreate time the dialog isn't on screen yet; a couple of controls
+    don't reliably repaint themselves the very first time their colors
+    change before the window is actually shown, so give them a nudge once
+    the window is fully realized. }
+  if DarkThemeEnabled and (Sender is TWinControl) then
+    ForceFullRepaint(TWinControl(Sender).Handle);
+end;
+
 initialization
   base.OnBaseDlgCreate := BaseDlgCreateHook;
+  base.OnBaseDlgShow := BaseDlgShowHook;
 
 finalization
   base.OnBaseDlgCreate := nil;
+  base.OnBaseDlgShow := nil;
 
 end.

@@ -3369,6 +3369,7 @@ begin
         DefBackground := DarkTheme.DarkBgForm;
         DefFontColor := DarkTheme.DarkText;
       end;
+      DarkTheme.ForceFullRepaint(Handle);
     end;
 
 
@@ -8218,6 +8219,11 @@ begin
     ActionMovieFind.Checked := True;
     ActionFindDisplay.Checked := False;
     EValue.SetFocus;
+    if DarkTheme.DarkThemeEnabled then
+    begin
+      DarkTheme.ApplyDarkTheme(ToolbarFind);
+      DarkTheme.ForceFullRepaint(Handle);
+    end;
   end else
   begin
     ActionMovieFind.Checked := False;
