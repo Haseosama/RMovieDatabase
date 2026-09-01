@@ -100,6 +100,9 @@ type
     ActionFindFindnext: TAction;
     ActionFindWholefield: TAction;
     ActionFindReverse: TAction;
+    ActionFindDuplicates: TAction;
+    ActionSelectNoPicture: TAction;
+    ActionSelectNoDescription: TAction;
     ActionGroupNone: TAction;
     ActionHelpAbout: TAction;
     ActionHelpIndex: TAction;
@@ -132,9 +135,6 @@ type
     ActionMovieSelCheck: TAction;
     ActionMovieSelGroup: TAction;
     ActionMovieSelUncheck: TAction;
-    ActionFindDuplicates: TAction;
-    ActionSelectNoPicture: TAction;
-    ActionSelectNoDescription: TAction;
     ActionMovieStats: TAction;
     ActionMovieUncheck: TAction;
     ActionMovieUndo: TAction;
@@ -152,6 +152,10 @@ type
     ActionURLOpen: TAction;
     ActionURLCopy: TAction;
     BtnFindNext: TCorelButton;
+    LChecks: TLabel;
+    BtnFindDuplicates: TCorelButton;
+    BtnSelectNoPicture: TCorelButton;
+    BtnSelectNoDescription: TCorelButton;
     CBDisplayResults: TCheckBox;
     CBWholefield: TCheckBox;
     CBReverseResults: TCheckBox;

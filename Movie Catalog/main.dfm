@@ -1634,15 +1634,15 @@ object MainWindow: TMainWindow
       BorderStyle = bsNone
       Caption = 'Find'
       CloseButtonWhenDocked = True
-      ClientAreaHeight = 53
+      ClientAreaHeight = 82
       ClientAreaWidth = 733
       DefaultDock = DockMainTop
       DockableTo = [dpTop, dpBottom]
       DockPos = 0
       DragHandleStyle = dhDouble
       HideWhenInactive = False
-      MaxClientHeight = 53
-      MinClientHeight = 53
+      MaxClientHeight = 82
+      MinClientHeight = 82
       MinClientWidth = 751
       TabOrder = 0
       Visible = False
@@ -1745,6 +1745,38 @@ object MainWindow: TMainWindow
         Caption = 'Operators'
         DropDownMenu = PopupOperators
         TabOrder = 2
+      end
+      object LChecks: TLabel
+        Left = 4
+        Top = 58
+        Width = 61
+        Height = 13
+        Caption = #86#233#114#105#102#105#99#97#116#105#111#110#115' :'
+        Transparent = True
+      end
+      object BtnFindDuplicates: TCorelButton
+        Left = 101
+        Top = 53
+        Width = 130
+        Height = 23
+        Action = ActionFindDuplicates
+        TabOrder = 8
+      end
+      object BtnSelectNoPicture: TCorelButton
+        Left = 235
+        Top = 53
+        Width = 110
+        Height = 23
+        Action = ActionSelectNoPicture
+        TabOrder = 9
+      end
+      object BtnSelectNoDescription: TCorelButton
+        Left = 349
+        Top = 53
+        Width = 130
+        Height = 23
+        Action = ActionSelectNoDescription
+        TabOrder = 10
       end
     end
   end
