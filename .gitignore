@@ -7,3 +7,15 @@ Movie Catalog/build/
 Movie Catalog/build_log*.txt
 Movie Catalog/build_final.txt
 7z_log.txt
+
+# Installer staging area: binaries/assets gathered here for ISCC, not source.
+Movie Catalog/dev/Output/
+Movie Catalog/dev/*.exe
+Movie Catalog/dev/*.dll
+Movie Catalog/dev/Templates/
+Movie Catalog/dev/Scripts/
+Movie Catalog/dev/Languages/
+Movie Catalog/dev/Toolbars/
+Movie Catalog/dev/default.xml
+Movie Catalog/dev/Codecs.ini
+Movie Catalog/dev/FRUSER.*

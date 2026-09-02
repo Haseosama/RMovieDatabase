@@ -1,26 +1,24 @@
-; Innosetup 5.4.2
+; Innosetup 6
 
-#define DirDataName "Ant Movie Catalog"
+#define DirDataName "RMovieDatabase"
 
 [Setup]
-AppName=Ant Movie Catalog
-AppVerName=Ant Movie Catalog 4.2.3.3
-AppCopyright=Copyright © 2000-2025 Antoine Potten, Mickaël Vanneufville
-AppPublisher=Ant Software
-AppPublisherURL=http://www.antp.be/software/
-AppUpdatesURL=http://www.antp.be/software/moviecatalog/download/
+AppName=RMovieDatabase
+AppVerName=RMovieDatabase 4.2.3.3
+AppPublisher=RMovieDatabase
 AppVersion=4.2.3.3
-AppId=Ant Movie Catalog
+AppId=RMovieDatabase
 
-DefaultDirName={pf}\Ant Movie Catalog
-DefaultGroupName=Ant Movie Catalog
+DefaultDirName={pf}\RMovieDatabase
+DefaultGroupName=RMovieDatabase
 
 LicenseFile=license.txt
 InfoBeforeFile=readme.txt
 
-OutputBaseFilename=amc_install
+SetupIconFile=..\res\icons\rmoviedatabase.ico
+OutputBaseFilename=RMovieDatabase_install
 ChangesAssociations=true
-UninstallDisplayName=Ant Movie Catalog
+UninstallDisplayName=RMovieDatabase
 AllowNoIcons=true
 
 Compression=lzma
@@ -87,13 +85,12 @@ end;
 Name: "{commonappdata}\{#DirDataName}"; Permissions: users-modify; Check: GetUseDataDir
 
 [Files]
-Source: "MovieCatalog.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "RMovieDatabase.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "AMCReport.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: PrintTemplates
 Source: "AMCExchange.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "MediaInfo.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "libeay32.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "ssleay32.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "unicows.dll"; DestDir: "{app}"; Flags: ignoreversion; MinVersion: 4.0,0
 Source: "license.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "readme.txt"; DestDir: "{app}"; Flags: ignoreversion
 
@@ -102,7 +99,6 @@ Source: "Languages\*.*"; Excludes: "English.*"; DestDir: "{app}\Languages"; Flag
 Source: "Languages\English.*"; DestDir: "{app}\Languages"; Flags: ignoreversion
 Source: "FRUSER.CNT"; DestDir: "{app}"; Flags: ignoreversion; Components: PrintTemplates
 Source: "FRUSER.HLP"; DestDir: "{app}"; Flags: ignoreversion; Components: PrintTemplates
-Source: "FRUSER.PDF"; DestDir: "{app}"; Flags: ignoreversion; Components: PrintTemplates; MinVersion: 0,10.0
 
 Source: "default.xml"; DestDir: "{code:GetDataDir}"; Flags: onlyifdoesntexist
 Source: "Codecs.ini"; DestDir: "{code:GetDataDir}"; Flags: onlyifdoesntexist
@@ -121,19 +117,15 @@ Source: "Templates\*.frf"; DestDir: "{code:GetDataDir}\Templates"; Flags: onlyif
 
 Source: "Scripts\*.*"; DestDir: "{code:GetDataDir}\Scripts"; Flags: ignoreversion; Components: Scripts
 
-Source: "Catalogs\Sample_3.5.1.amc"; DestDir: "{code:GetDocsDir}\Catalogs"
-Source: "Catalogs\Sample_4.2.0.amc"; DestDir: "{code:GetDocsDir}\Catalogs"
-
 [Registry]
-Root: HKCR; Subkey: .amc; ValueType: string; ValueData: Ant Movie Catalog; Flags: uninsdeletekey
-Root: HKCR; Subkey: Ant Movie Catalog; ValueType: string; ValueData: Ant Movie Catalog; Flags: uninsdeletekey
-Root: HKCR; Subkey: Ant Movie Catalog\Shell\Open\Command; ValueType: string; ValueData: """{app}\moviecatalog.exe"" ""%1"""; Flags: uninsdeletevalue
-Root: HKCR; Subkey: Ant Movie Catalog\DefaultIcon; ValueType: string; ValueData: {app}\moviecatalog.exe,1; Flags: uninsdeletevalue
+Root: HKCR; Subkey: .amc; ValueType: string; ValueData: RMovieDatabase; Flags: uninsdeletekey
+Root: HKCR; Subkey: RMovieDatabase; ValueType: string; ValueData: RMovieDatabase; Flags: uninsdeletekey
+Root: HKCR; Subkey: RMovieDatabase\Shell\Open\Command; ValueType: string; ValueData: """{app}\RMovieDatabase.exe"" ""%1"""; Flags: uninsdeletevalue
+Root: HKCR; Subkey: RMovieDatabase\DefaultIcon; ValueType: string; ValueData: {app}\RMovieDatabase.exe,1; Flags: uninsdeletevalue
 
 [Icons]
-Name: "{group}\Ant Movie Catalog"; Filename: "{app}\moviecatalog.exe"; WorkingDir: "{app}"
+Name: "{group}\RMovieDatabase"; Filename: "{app}\RMovieDatabase.exe"; WorkingDir: "{app}"
 Name: "{group}\Report Designer"; Filename: "{app}\amcreport.exe"; Parameters: """{code:GetDataDir}\AMCReport.ini"""; WorkingDir: "{app}"; Flags: createonlyiffileexists
-;Name: "{group}\Uninstall Ant Movie Catalog"; Filename: "{uninstallexe}"; WorkingDir: "{app}"
 Name: "{app}\Link to data files (prefs, scripts, templates)"; FileName: "{code:GetDataDir}"; Check: GetUseDataDir
 
 [InstallDelete]
@@ -162,4 +154,3 @@ Name: Lang; Description: Language files (translations); Types: custom full
 Name: Scripts; Description: Scripts; Types: custom full
 Name: PrintTemplates; Description: Printing templates & report designer; Types: custom full
 Name: HtmlTemplates; Description: HTML export templates; Types: custom full
-

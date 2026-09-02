@@ -474,20 +474,15 @@ initialization
   strFullVersion := GetBuild4(strAppExe);
   strVersion := Copy(strFullVersion, 1, LastPos('.', strFullVersion) - 1);
   isPortableVersion := FileExists(strDirApp + 'default.xml') or FileExists(strDirApp + 'prefs.xml');
-  { The shared settings folder name below is an existing on-disk storage
-    location (currently C:\ProgramData\Ant Movie Catalog\, holding the
-    real prefs.xml/templates/scripts), not user-visible branding -
-    intentionally left as-is so existing settings keep being found instead
-    of silently resetting to defaults under a new, empty folder name. }
   if (isPortableVersion) or (Win32MajorVersion < 5) or
-    (not DirectoryExists(GetFolderPath(CSIDL_COMMON_APPDATA) + 'Ant Movie Catalog\')) then
+    (not DirectoryExists(GetFolderPath(CSIDL_COMMON_APPDATA) + 'RMovieDatabase\')) then
   begin     // Portable version or Installed version without data folder
     strDirData := strDirApp;
     strDirDocs := strDirApp;
   end else  // Installed version
   begin
     strDirDocs := GetFolderPath(CSIDL_PERSONAL);
-    strDirData := GetFolderPath(CSIDL_COMMON_APPDATA) + 'Ant Movie Catalog\'
+    strDirData := GetFolderPath(CSIDL_COMMON_APPDATA) + 'RMovieDatabase\'
   end;
 
   strDirToolbars := strDirApp + 'Toolbars\';
