@@ -3023,7 +3023,7 @@ begin
   TBCustomLoadPositionsAllComponents(Self, XmlReadInt, XmlReadString, Settings.rMain.Toolbars);
 
   // Fix DPI problem on ToolbarFind
-  ToolbarFind.MaxClientHeight := Trunc(53 * Self.PixelsPerInch / 96 + (Self.PixelsPerInch - 96) * 0.15);
+  ToolbarFind.MaxClientHeight := Trunc(82 * Self.PixelsPerInch / 96 + (Self.PixelsPerInch - 96) * 0.15);
   ToolbarFind.MinClientHeight := ToolbarFind.MaxClientHeight;
   ToolbarFind.MinClientWidth := Trunc(751 * Self.PixelsPerInch / 96 + (Self.PixelsPerInch - 96) * 1.3);
   ToolbarFind.ClientAreaHeight := ToolbarFind.MinClientHeight;
