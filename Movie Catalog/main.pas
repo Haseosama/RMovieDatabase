@@ -9923,6 +9923,15 @@ var
 begin
   inherited;
 
+  { This thread calls into ThumbsGetThumbnail, whose last-resort fallback
+    (LoadBitmapViaOle) uses COM (OleLoadPicture/IStream). COM must be
+    initialized on every thread that uses it - the main thread gets this
+    for free from ComObj's own initialization section, but a background
+    TThread does not, and OLE calls here would otherwise silently fail
+    with CO_E_NOTINITIALIZED. }
+  CoInitialize(nil);
+  try
+
   if (ThumbsViewer.Items.Count > 0) or (ThumbsViewer.SmartGroups.Count > 0) then
   begin
     id := 0;
@@ -10008,6 +10017,9 @@ begin
       end;
       PostMessage(MsgHandle, CM_UpdateView, 3, 0); // Hide progress bar
     end;
+  end;
+  finally
+    CoUninitialize;
   end;
   MainWindow.ThreadDone := True;
 end;
