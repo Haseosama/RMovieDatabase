@@ -478,7 +478,7 @@ inherited ExportWin: TExportWin
           Caption = 
             'You can also export to AMC from the main window using the File -' +
             '> Save As command, then select AMC as file format. This file can' +
-            ' later be opened and used by Ant Movie Catalog like a normal cat' +
+            ' later be opened and used by RMovieDatabase like a normal cat' +
             'alog.'
           WordWrap = True
         end
@@ -593,7 +593,7 @@ inherited ExportWin: TExportWin
           Caption = 
             'You can also export to XML from the main window using the File -' +
             '> Save As command, then select XML as file format. This file can' +
-            ' later be opened and used by Ant Movie Catalog like a normal cat' +
+            ' later be opened and used by RMovieDatabase like a normal cat' +
             'alog.'
           WordWrap = True
         end

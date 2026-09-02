@@ -1,13 +1,3 @@
-(************************************************************************
- *                                                                      *
- *   Dark theme support for Ant Movie Catalog                           *
- *                                                                      *
- *   Recolors standard VCL controls recursively. TBX toolbars/menus     *
- *   are handled separately by the 'AntDark' TBX theme (see             *
- *   TBXAntDarkTheme.pas) and are skipped here.                         *
- *                                                                      *
- ************************************************************************)
-
 unit DarkTheme;
 
 interface

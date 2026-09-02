@@ -1037,7 +1037,7 @@ inherited GetScriptWin: TGetScriptWin
     Request.ContentType = '*/*'
     Request.Accept = 'text/html, */*'
     Request.BasicAuthentication = False
-    Request.UserAgent = 'Mozilla/5.0 (compatible; Ant Movie Catalog)'
+    Request.UserAgent = 'Mozilla/5.0 (compatible; RMovieDatabase)'
     Request.Ranges.Units = 'bytes'
     Request.Ranges = <>
     HTTPOptions = []

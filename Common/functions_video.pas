@@ -1,24 +1,3 @@
-(************************************************************************
- *                                                                      *
- *   (C) 2002-2006 Antoine Potten                                       *
- *   http://www.antp.be/software                                        *
- *                                                                      *
- ************************************************************************
- *                                                                      *
- *   I wrote this file on the basis of the  informations found on       *
- *   http://www.wotsit.org/ in the following document :                 *
- *   http://www.wotsit.org/download.asp?f=avi                           *
- *   You can use this file for free, as long as you do not remove my    *
- *   name and address from the source.                                  *
- *   It would be nice if you could include in the credits, about box    *
- *   or in the documentation my name and/or web address.                *
- *                                                                      *
- *   This program is distributed in the hope that it will be useful,    *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of     *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.               *
- *                                                                      *
- ************************************************************************)
-
 unit functions_video;
 
 interface

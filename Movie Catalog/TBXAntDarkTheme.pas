@@ -1,6 +1,6 @@
 unit TBXAntDarkTheme;
 
-// Dark theme for Ant Movie Catalog's TBX toolbars/menus.
+// Dark theme for RMovieDatabase's TBX toolbars/menus.
 // Derived from TBXDefaultTheme (Alex A. Denisov, TBX Package) with colors
 // remapped to a dark palette and native OS-theme paint paths disabled so
 // the result no longer depends on the current Windows visual style.

@@ -1,22 +1,3 @@
-(************************************************************************
- *                                                                      *
- *   (C) 2000-2006 Antoine Potten                                       *
- *   Thanks to Sebastien Buysse for help and tips                       *
- *   http://www.antp.be/software                                        *
- *                                                                      *
- ************************************************************************
- *                                                                      *
- *   You can use this file for free, as long as you do not remove the   *
- *   names and addresses from the source.                               *
- *   It would be nice if you could include in the credits, about box    *
- *   or in the documentation names and/or web addresses.                *
- *                                                                      *
- *   This program is distributed in the hope that it will be useful,    *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of     *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.               *
- *                                                                      *
- ************************************************************************)
-
 {$DEFINE ANTTRANSLATOR_USEELTREE}
 
 unit AntTranslator;

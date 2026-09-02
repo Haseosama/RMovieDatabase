@@ -1,38 +1,3 @@
-(************************************************************************
- *                                                                      *
- *   Ant Movie Catalog 4.x                                              *
- *   (C) 2005-2006 Antoine Potten                                       *
- *   http://www.antp.be/software                                        *
- *                                                                      *
- ************************************************************************
- *                                                                      *
- *   This file can be used freely in any program, even if it is not     *
- *   opensource or if it is commercial. It can be used only to provide  *
- *   compatibility with Ant Movie Catalog files, for importation for    *
- *   example. A mention to the origin of this code and eventually       *
- *   a link to Ant Movie Catalog website somewhere in the about box,    *
- *   help file or documentation would be appreciated.                   *
- *   Like for the GPL-licensed files, this file is distributed WITHOUT  *
- *   ANY WARRANTY.                                                      *
- *                                                                      *
- *   To compile fields.pas and movieclass.pas in any project,           *
- *   you have to define "DLLMode" either in project options or          *
- *   directly in these two files.                                       *
- *                                                                      *
- *   Alternatively, this can be used under GPL license:                 *
- *                                                                      *
- *   This program is free software; you can redistribute it and/or      *
- *   modify it under the terms of the GNU General Public License        *
- *   as published by the Free Software Foundation; either version 2     *
- *   of the License, or (at your option) any later version.             *
- *                                                                      *
- *   This program is distributed in the hope that it will be useful,    *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of     *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the      *
- *   GNU General Public License for more details.                       *
- *                                                                      *
- ************************************************************************)
-
 unit interfaces;
 
 interface

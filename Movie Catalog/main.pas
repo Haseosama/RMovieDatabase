@@ -1,23 +1,3 @@
-(************************************************************************
- *                                                                      *
- *   Ant Movie Catalog 4.x                                              *
- *   (C) 2000-2018 Antoine Potten, Micka�l Vanneufville                 *
- *   http://www.antp.be/software                                        *
- *                                                                      *
- ************************************************************************
- *                                                                      *
- *   This program is free software; you can redistribute it and/or      *
- *   modify it under the terms of the GNU General Public License        *
- *   as published by the Free Software Foundation; either version 2     *
- *   of the License, or (at your option) any later version.             *
- *                                                                      *
- *   This program is distributed in the hope that it will be useful,    *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of     *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the      *
- *   GNU General Public License for more details.                       *
- *                                                                      *
- ************************************************************************)
-
 unit main;
 
 interface
@@ -45,10 +25,10 @@ uses
 -------------------------------------------------------------------------------}
 
 const
-  strDefaultCaption = 'Ant Movie Catalog %s - %s'; // Final release
-  //strDefaultCaption = 'Ant Movie Catalog %s [BETA] - %s'; // Beta release
-  //strDefaultCaption = 'Ant Movie Catalog %s [TEST] - %s'; // Test release
-  strDefaultTask = '%s - Ant Movie Catalog';
+  strDefaultCaption = 'RMovieDatabase %s - %s'; // Final release
+  //strDefaultCaption = 'RMovieDatabase %s [BETA] - %s'; // Beta release
+  //strDefaultCaption = 'RMovieDatabase %s [TEST] - %s'; // Test release
+  strDefaultTask = '%s - RMovieDatabase';
   CM_UpdateView = WM_USER + 2102; // Custom Message...
   SortAdvancedField = fieldPicture;
   SortAdvancedFieldName = '*Advanced*';

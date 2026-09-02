@@ -1,23 +1,3 @@
-(************************************************************************
- *                                                                      *
- *   Ant Movie Catalog 4.x                                              *
- *   (C) 2000-2023 Antoine Potten, Mickaël Vanneufville                 *
- *   http://www.antp.be/software                                        *
- *                                                                      *
- ************************************************************************
- *                                                                      *
- *   This program is free software; you can redistribute it and/or      *
- *   modify it under the terms of the GNU General Public License        *
- *   as published by the Free Software Foundation; either version 2     *
- *   of the License, or (at your option) any later version.             *
- *                                                                      *
- *   This program is distributed in the hope that it will be useful,    *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of     *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the      *
- *   GNU General Public License for more details.                       *
- *                                                                      *
- ************************************************************************)
-
 unit ConstValues;
 
 interface
@@ -69,9 +49,9 @@ const
   DialogScriptFilter        = 'Innerfuse Pascal Scripts (*.ifs, *.pas)|*.ifs;*.pas|Text Files|*.txt|All Files (*.*)|*.*';
   DialogGetInfoFilter       = 'All Supported Files|%0:s;*.film;*.jpg;*.png;*.gif;*.bmp|Video Files|%0:s|Image files|*.jpg;*.jpe;*.jpeg;*.png;*.gif;*.bmp|MovieCovers'' .film Files|*.film|All Files|*.*';
   DialogImportExtrasFilter  = 'All Supported Files|%0:s;*.film;*.jpg;*.png;*.gif;*.bmp|Video Files|%0:s|Image files|*.jpg;*.jpe;*.jpeg;*.png;*.gif;*.bmp|All Files|*.*';
-  DialogCatalogFilter       = 'Ant Movie Catalog Files (*.amc, *.xml)|*.amc;*.xml';
-  DialogCatalogSaveFilter   = 'Ant Movie Catalog 4.2 (*.amc)|*.amc|Ant Movie Catalog 4.1 (*.amc)|*.amc|Ant Movie Catalog 3.5 (*.amc)|*.amc|XML (*.xml)|*.xml';
-  DialogAmcSaveFilter       = 'Ant Movie Catalog 4.2 (*.amc)|*.amc|Ant Movie Catalog 4.1 (*.amc)|*.amc|Ant Movie Catalog 3.5 (*.amc)|*.amc';
+  DialogCatalogFilter       = 'RMovieDatabase Files (*.amc, *.xml)|*.amc;*.xml';
+  DialogCatalogSaveFilter   = 'RMovieDatabase 4.2 (*.amc)|*.amc|RMovieDatabase 4.1 (*.amc)|*.amc|RMovieDatabase 3.5 (*.amc)|*.amc|XML (*.xml)|*.xml';
+  DialogAmcSaveFilter       = 'RMovieDatabase 4.2 (*.amc)|*.amc|RMovieDatabase 4.1 (*.amc)|*.amc|RMovieDatabase 3.5 (*.amc)|*.amc';
   DialogXmlFilter           = 'XML (*.xml)|*.xml';
   DialogCSVFilter           = 'CSV & tab-delimited text|*.csv;*.txt';
   DialogHTMLFilter          = 'HTML Files (*.html, *.htm)|*.html;*.htm';
@@ -494,6 +474,11 @@ initialization
   strFullVersion := GetBuild4(strAppExe);
   strVersion := Copy(strFullVersion, 1, LastPos('.', strFullVersion) - 1);
   isPortableVersion := FileExists(strDirApp + 'default.xml') or FileExists(strDirApp + 'prefs.xml');
+  { The shared settings folder name below is an existing on-disk storage
+    location (currently C:\ProgramData\Ant Movie Catalog\, holding the
+    real prefs.xml/templates/scripts), not user-visible branding -
+    intentionally left as-is so existing settings keep being found instead
+    of silently resetting to defaults under a new, empty folder name. }
   if (isPortableVersion) or (Win32MajorVersion < 5) or
     (not DirectoryExists(GetFolderPath(CSIDL_COMMON_APPDATA) + 'Ant Movie Catalog\')) then
   begin     // Portable version or Installed version without data folder

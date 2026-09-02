@@ -377,7 +377,7 @@ inherited OptionsWin: TOptionsWin
         Width = 348
         Height = 13
         Caption = 
-          'To associate .amc files with Ant Movie Catalog, click on the but' +
+          'To associate .amc files with RMovieDatabase, click on the but' +
           'ton below:'
       end
       object LRecentFiles: TLabel

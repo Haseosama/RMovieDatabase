@@ -1,23 +1,3 @@
-(************************************************************************
- *                                                                      *
- *   Ant Movie Catalog 4.x                                              *
- *   (C) 2000-2023 Antoine Potten, Mickaël Vanneufville                 *
- *   http://www.antp.be/software                                        *
- *                                                                      *
- ************************************************************************
- *                                                                      *
- *   This program is free software; you can redistribute it and/or      *
- *   modify it under the terms of the GNU General Public License        *
- *   as published by the Free Software Foundation; either version 2     *
- *   of the License, or (at your option) any later version.             *
- *                                                                      *
- *   This program is distributed in the hope that it will be useful,    *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of     *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the      *
- *   GNU General Public License for more details.                       *
- *                                                                      *
- ************************************************************************)
-
 unit getscript;
 
 interface
@@ -1993,7 +1973,7 @@ begin
             Format('%s <link>%s</link><br>', [Strings[msgInfoSite], Site]) +
             Format('%s %s<br>', [Strings[msgInfoLanguage], Language]) +
             Format('%s %s<br>', [Strings[msgInfoVersion], Version]) +
-            Format('%s Ant Movie Catalog %s', [Strings[msgInfoRequires], Requires]);
+            Format('%s RMovieDatabase %s', [Strings[msgInfoRequires], Requires]);
         end;
       1:
         lblScriptInfo.Caption := StringReplace(FCurrentScript.Properties.Comments, '|', '<br>', [rfReplaceAll]);

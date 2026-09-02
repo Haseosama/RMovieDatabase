@@ -351,7 +351,7 @@ inherited PrintWin: TPrintWin
       'Unable to load template for preview: %s'
       
         'Cannot find Report Designer. %s must be in the same folder than ' +
-        'Ant Movie Catalog.')
+        'RMovieDatabase.')
     Left = 56
     Top = 104
   end

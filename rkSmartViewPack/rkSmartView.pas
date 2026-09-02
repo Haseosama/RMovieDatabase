@@ -1,15 +1,14 @@
 unit rkSmartView;
 
-// SmartView by Roy Magne Klever, Mickaël Vanneufville
-// © 2011-2013 by Roy Magne Klever, Mickaël Vanneufville. All rights reserved
+// SmartView by Roy Magne Klever
+// ï¿½ 2011-2013 by Roy Magne Klever. All rights reserved
 //
 // This file is not distributable without permission by Roy Magne Klever
 // WEB: www.rmklever.com
 // Mail: roymagne@rmklever.com
 //
 // version 1.0 by Roy Magne Klever
-// with some Fix, Add and Modifications by Mickaël Vanneufville alias SoulSnake
-// for Ant Movie Catalog 4.2.0
+// with some Fix, Add and Modifications for RMovieDatabase 4.2.0
 
 interface
 
