@@ -5919,7 +5919,8 @@ begin
     for i := 0 to MovieList.Count - 1 do
     begin
       Movie := MovieList.Items[i];
-      if (Movie.Picture = nil) or (Movie.Picture.PicPath = '') then
+      if (Movie.Picture = nil) or
+         (Movie.Picture.GetPictureStatus(FCatalogFile.CurrentFile) = mpsNone) then
       begin
         SelectMovieByRef(Movie);
         Inc(MovieCount);
@@ -10737,14 +10738,20 @@ begin
     R.Top := R.Top - 10;
     R.Bottom := R.Bottom - 10;
 
-    txt := 'No Picture';
+    { A movie can have a perfectly real, viewable cover and still land here:
+      _thumbError > 0 means the background thread failed to *generate a
+      small thumbnail* from it (unsupported/corrupt image, unusual size...),
+      not that the movie has no picture at all. Said so explicitly, since
+      the previous "No Picture" wording here was routinely mistaken for
+      that (unrelated) case. }
+    txt := 'Aper' + #231 + 'u impossible'; // 'Aperçu impossible' - #231 = 'ç' in Windows-1252
     DrawText(Canvas.Handle, PChar(txt), Length(txt), R, DT_END_ELLIPSIS or
     DT_SINGLELINE or DT_NOPREFIX or DT_CENTER or DT_VCENTER);
 
     R.Top := R.Top + 20;
     R.Bottom := R.Bottom + 20;
 
-    txt := 'Error '+ IntToStr(Movie.Picture._thumbError);
+    txt := 'Erreur '+ IntToStr(Movie.Picture._thumbError);
     DrawText(Canvas.Handle, PChar(txt), Length(txt), R, DT_END_ELLIPSIS or
     DT_SINGLELINE or DT_NOPREFIX or DT_CENTER or DT_VCENTER);
 
