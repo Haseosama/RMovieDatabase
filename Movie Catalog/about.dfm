@@ -26,13 +26,10 @@ inherited AboutWin: TAboutWin
     Top = 287
     Width = 395
     Height = 13
-    Caption = 
-      'E-mail: <link>amc-contact@antp.be</link>                   Site:' +
-      ' <link>www.antp.be</link>'#13#10
+    Caption =
+      'Site: <link>www.antp.be</link>'#13#10
     Text.Strings = (
-      
-        'E-mail: <link>amc-contact@antp.be</link>                   Site:' +
-        ' <link>www.antp.be</link>'#13#10)
+      'Site: <link>www.antp.be</link>'#13#10)
     Anchors = [akLeft, akRight, akBottom]
     Transparent = True
     LinkColor = clBlue
@@ -57,13 +54,10 @@ inherited AboutWin: TAboutWin
     Top = 303
     Width = 395
     Height = 13
-    Caption = 
-      'E-mail: <link>mickael.vanneufville@gmail.com</link>   Site: <lin' +
-      'k>mickaelvanneufville.online.fr/AMCU</link>'
+    Caption =
+      'Site: <link>mickaelvanneufville.online.fr/AMCU</link>'
     Text.Strings = (
-      
-        'E-mail: <link>mickael.vanneufville@gmail.com</link>   Site: <lin' +
-        'k>mickaelvanneufville.online.fr/AMCU</link>')
+      'Site: <link>mickaelvanneufville.online.fr/AMCU</link>')
     Anchors = [akLeft, akRight, akBottom]
     Transparent = True
     LinkColor = clBlue

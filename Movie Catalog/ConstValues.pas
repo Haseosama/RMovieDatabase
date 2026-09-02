@@ -9,7 +9,7 @@ uses
 -------------------------------------------------------------------------------}
 
 const
-  strDate = '2023-05-19';
+  strDate = '2026-09-02';
   strErrorParenthesis = '< ?()? >';
   defaultSep = ',';
   defaultExtraSepImport = '<+>';

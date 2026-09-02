@@ -108,10 +108,8 @@ end;
 
 procedure TAboutWin.LLinksLinkClick(Sender: TObject; LinkNumber: Integer; LinkText: String);
 begin
-  case LinkNumber of
-    0:  LaunchProg('mailto:' + LinkText);
-    1:  LaunchProg('http://' + LinkText);
-  end;
+  // Each label now only has its "Site" link (email links were removed).
+  LaunchProg('http://' + LinkText);
 end;
 
 {-------------------------------------------------------------------------------
