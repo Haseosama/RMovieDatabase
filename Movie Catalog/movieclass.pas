@@ -2026,10 +2026,15 @@ end;
 
 function TMoviePicture.GetPictureStatus(CatalogFile: TFileName): TMoviePictureStatus;
 begin
-  if PicPath = '' then
-    result := mpsNone
-  else if PicStream <> nil then
+  { PicStream <> nil always means the picture is embedded/stored, regardless
+    of PicPath - some embedded pictures end up with an empty PicPath (seen
+    e.g. on some progressive JPEGs), and checking PicPath first used to
+    report those as mpsNone (no picture at all) even though a real picture
+    is right there in PicStream. }
+  if PicStream <> nil then
     result := mpsStored
+  else if PicPath = '' then
+    result := mpsNone
   else if (Pos('\', PicPath) = 0) // Picture is a copied picture in catalog folder
     and (Pos('/', PicPath) = 0) {for UNIX} then
     result := mpsCopiedInCatDir
