@@ -2153,7 +2153,7 @@ object MainWindow: TMainWindow
     end
     object ActionFindDuplicates: TAction
       Category = 'Movie'
-      Caption = 'Doublons (m'#234'me titre original)'
+      Caption = 'Doublons'
       Hint = 'Rechercher les doublons|Affiche seulement les films qui partagen' +
         't le m'#234'me titre original'
       OnExecute = ActionFindDuplicatesExecute
