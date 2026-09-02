@@ -912,6 +912,11 @@ uses
 
 {$R *.DFM}
 
+{ Last-resort, format-agnostic image loader - see the full comment above its
+  definition further down this file. Forward-declared here since it's used
+  by LoadMoviePicture, which appears earlier in the file. }
+function LoadBitmapViaOle(Stream: TStream): TBitmap; forward;
+
 const
   // Messages
   msgDeleteMovie          = 0;
@@ -1583,6 +1588,7 @@ procedure TMainWindow.LoadMoviePicture(const ForceLoad: Boolean = False);
 var
   loadedPic: TGraphic;
   PicSizeDouble: Double;
+  FallbackBmp: TBitmap;
 begin
   RemoveMoviePicture;
   if (CurrentItem <> nil) and (ToolbarPictureWindow.Visible or ForceLoad) then
@@ -1635,23 +1641,49 @@ begin
               loadedPic := TBitmap.Create;
           else
             loadedPic := nil;
-            Abort;
           end;
-          PicSizeDouble := Picture.PicStream.Size;
-          MoviePicture.Hint := Format('%s%s%s%s', [
-            Format(Messages.Strings[msgPicHintStored], [
-              typeImage[IndexText(Picture.PicPath, extImage)]
-            ]),
-            sLineBreak,
-            Format(Messages.Strings[msgPicHintInfo], [
-              PicSizeDouble
-            ]),
-            MoviePicture.Hint
-          ]);
-          Picture.PicStream.Seek(0, soFromBeginning);
-          loadedPic.LoadFromStream(Picture.PicStream);
-          MoviePicture.Picture.Assign(loadedPic);
-          loadedPic.Free;
+
+          if loadedPic <> nil then
+          begin
+            PicSizeDouble := Picture.PicStream.Size;
+            MoviePicture.Hint := Format('%s%s%s%s', [
+              Format(Messages.Strings[msgPicHintStored], [
+                typeImage[IndexText(Picture.PicPath, extImage)]
+              ]),
+              sLineBreak,
+              Format(Messages.Strings[msgPicHintInfo], [
+                PicSizeDouble
+              ]),
+              MoviePicture.Hint
+            ]);
+            Picture.PicStream.Seek(0, soFromBeginning);
+            loadedPic.LoadFromStream(Picture.PicStream);
+            MoviePicture.Picture.Assign(loadedPic);
+            loadedPic.Free;
+          end else
+          begin
+            { PicPath is unrecognized or empty (can happen for some embedded
+              pictures) - the extension-based dispatch above has nothing to
+              go on. Fall back to Windows' own, format-sniffing picture
+              loader instead of leaving the panel blank. See LoadBitmapViaOle. }
+            Picture.PicStream.Seek(0, soFromBeginning);
+            FallbackBmp := LoadBitmapViaOle(Picture.PicStream);
+            if FallbackBmp <> nil then
+            begin
+              PicSizeDouble := Picture.PicStream.Size;
+              MoviePicture.Hint := Format('%s%s%s%s', [
+                Format(Messages.Strings[msgPicHintStored], ['Image']),
+                sLineBreak,
+                Format(Messages.Strings[msgPicHintInfo], [
+                  PicSizeDouble
+                ]),
+                MoviePicture.Hint
+              ]);
+              MoviePicture.Picture.Assign(FallbackBmp);
+              FallbackBmp.Free;
+            end else
+              Abort;
+          end;
         end;
       except
         with MoviePicture do
