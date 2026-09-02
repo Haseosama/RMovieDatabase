@@ -1,7 +1,7 @@
 (************************************************************************
  *                                                                      *
  *   Ant Movie Catalog 4.x                                              *
- *   (C) 2000-2017 Antoine Potten, Mickaël Vanneufville                 *
+ *   (C) 2000-2017 Antoine Potten, Mickaï¿½l Vanneufville                 *
  *   http://www.antp.be/software                                        *
  *                                                                      *
  ************************************************************************
@@ -559,6 +559,11 @@ type
   TRoundType = (rtDown = 0, rtNearest = 1, rtUp = 2);
 
 {$IFNDEF DLLMode}
+  // Non-text filter modes for the "duplicates / no cover / no description"
+  // verification buttons, so they filter the list exactly like a classic
+  // search does instead of merely selecting matches within it.
+  TMovieFilterSpecialMode = (mfsNone, mfsDuplicates, mfsNoPicture, mfsNoDescription);
+
   TMovieFilter = class(TObject)
   public
     Field: Integer; // -1 = AllFields ; Not used if SearchExpression <> NULL
@@ -566,6 +571,8 @@ type
     WholeField: Boolean; // Not used if SearchExpression <> NULL
     Reverse: Boolean;
     SearchExpression: TExpression; // SearchExpression <> NULL = Advanced
+    SpecialMode: TMovieFilterSpecialMode; // mfsNone = normal text/expression search above
+    DuplicateTitles: TStringList; // owned by the caller; only used when SpecialMode = mfsDuplicates
     constructor Create; reintroduce;
     destructor Destroy; override;
     function Match(Movie: TMovie): Boolean;
@@ -4787,6 +4794,8 @@ begin
   WholeField := False;
   Reverse := False;
   SearchExpression := nil;
+  SpecialMode := mfsNone;
+  DuplicateTitles := nil;
 end;
 
 {-------------------------------------------------------------------------------
@@ -4801,15 +4810,29 @@ end;
 -------------------------------------------------------------------------------}
 
 function TMovieFilter.Match(Movie: TMovie): Boolean;
+var
+  Idx: Integer;
 begin
   Result := False;
   if Movie = nil then
     Exit;
-  if SearchExpression <> nil then
-    Result := (Value = '') or (SearchExpression.EvalAsBoolean(Movie))
+  case SpecialMode of
+    mfsDuplicates:
+      Result := (DuplicateTitles <> nil) and
+        DuplicateTitles.Find(Trim(AnsiLowerCase(Movie.strOriginalTitle)), Idx);
+    mfsNoPicture:
+      Result := (Movie.Picture = nil) or
+        ((Movie.MovieList <> nil) and
+         (Movie.Picture.GetPictureStatus(Movie.MovieList.CurrentCatalogFile) = mpsNone));
+    mfsNoDescription:
+      Result := Trim(Movie.strDescription) = '';
   else
-    Result := Movie.ContainsText(Value, Field, WholeField);
-  Result := (Result and not Reverse) or (not Result and Reverse);
+    if SearchExpression <> nil then
+      Result := (Value = '') or (SearchExpression.EvalAsBoolean(Movie))
+    else
+      Result := Movie.ContainsText(Value, Field, WholeField);
+    Result := (Result and not Reverse) or (not Result and Reverse);
+  end;
 end;
 {$ENDIF}
 

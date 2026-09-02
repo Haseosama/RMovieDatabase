@@ -688,6 +688,8 @@ type
     FMouseHTMLViewerY:  Integer;
     FPrevFocused:       TWinControl;
     FPreviousNbExtras:  Integer;
+    FSpecialFilterMode: TMovieFilterSpecialMode;
+    FDuplicateTitles:   TStringList;
 
     {HTMLViewer}
     MStream:            TMemoryStream;
@@ -723,7 +725,7 @@ type
 
     procedure EnsureVisibleListView1(Item: TElTreeItem);
     procedure ListView1EnsureVisiblePlus;
-    procedure SelectMovieByRef(AMovie: TMovie);
+    procedure ClearSpecialFilter;
 
     function OpenItem(const Item: TElTreeItem): integer;
     procedure UpdateCurrentItem;
@@ -1870,6 +1872,7 @@ end;
 
 procedure TMainWindow.OnNewFile(Sender: TObject; AFileName: TFileName);
 begin
+  ClearSpecialFilter;
   ThumbsViewerStop;
   ListView1.DeselectAll;
   CurrentItem := nil;
@@ -1918,6 +1921,7 @@ end;
 
 procedure TMainWindow.OnOpenFile(Sender: TObject; AFileName: TFileName);
 begin
+  ClearSpecialFilter;
   ThumbsViewerStop;
   ListView1.DeselectAll;
   CurrentItem := nil;
@@ -2352,18 +2356,23 @@ begin
     NbMoviesChecked := 0;
     NbMoviesVisible := 0;
     GroupItemEmpty := nil;
-    if ActionFindDisplay.Checked then
+    if ActionFindDisplay.Checked or (FSpecialFilterMode <> mfsNone) then
     begin
       MovieFilter := TMovieFilter.Create;
-      MovieFilter.Value := EValue.Text;
-      MovieFilter.Field := Integer(cbxField.Items.Objects[cbxField.ItemIndex]) - 1;
-      MovieFilter.WholeField := ActionFindWholefield.Checked;
-      MovieFilter.Reverse := ActionFindReverse.Checked;
-      MovieFilter.SearchExpression := nil;
-      if MovieFilter.Field = customFieldMax + 1 then
+      MovieFilter.SpecialMode := FSpecialFilterMode;
+      MovieFilter.DuplicateTitles := FDuplicateTitles;
+      if FSpecialFilterMode = mfsNone then
       begin
-        VarMovieParser := TExprVarMovieParser.Create(MovieList);
-        MovieFilter.SearchExpression := TExpression.Create(EValue.Text, VarMovieParser);
+        MovieFilter.Value := EValue.Text;
+        MovieFilter.Field := Integer(cbxField.Items.Objects[cbxField.ItemIndex]) - 1;
+        MovieFilter.WholeField := ActionFindWholefield.Checked;
+        MovieFilter.Reverse := ActionFindReverse.Checked;
+        MovieFilter.SearchExpression := nil;
+        if MovieFilter.Field = customFieldMax + 1 then
+        begin
+          VarMovieParser := TExprVarMovieParser.Create(MovieList);
+          MovieFilter.SearchExpression := TExpression.Create(EValue.Text, VarMovieParser);
+        end;
       end;
     end;
 
@@ -5842,29 +5851,13 @@ end;
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
 
-// Selects every list row for a given movie (a movie can appear more than
-// once in the list, e.g. under several groups), expanding its parent
-// group(s) as needed. Mirrors the selection idiom used by the other
-// "Select ..." actions (first match becomes the focused item, the rest get
-// added to the selection).
-procedure TMainWindow.SelectMovieByRef(AMovie: TMovie);
-var
-  k: Integer;
-  Itm: TElTreeItem;
+// Cancels any active "duplicates / no cover / no description" filter and
+// lets the list display normally again. Called whenever the user touches
+// the classic search controls, so the two filtering modes never fight.
+procedure TMainWindow.ClearSpecialFilter;
 begin
-  for k := 0 to AMovie._listItems.Count - 1 do
-  begin
-    Itm := TElTreeItem(AMovie._listItems[k]);
-    if not Itm.Selected then
-    begin
-      if (Itm.Parent <> nil) and (not Itm.Parent.Expanded) then
-        Itm.Parent.Expanded := True;
-      if ListView1.SelectedCount = 0 then
-        ListView1.ItemFocused := Itm
-      else
-        Itm.Selected := True;
-    end;
-  end;
+  FSpecialFilterMode := mfsNone;
+  FreeAndNil(FDuplicateTitles);
 end;
 
 {-------------------------------------------------------------------------------
@@ -5879,60 +5872,58 @@ var
   Bucket: TList;
   MovieCount, GroupCount: Integer;
 begin
-  FullExpandOrCollapse := True;
-  ListView1.Items.BeginUpdate;
+  ClearSpecialFilter;
+  FDuplicateTitles := TStringList.Create;
+  FDuplicateTitles.Sorted := True;
+  FDuplicateTitles.Duplicates := dupIgnore;
+
+  Map := TStringList.Create;
   try
-    ListView1.DeselectAll;
-    Map := TStringList.Create;
-    try
-      Map.Sorted := True;
-      for i := 0 to MovieList.Count - 1 do
+    Map.Sorted := True;
+    for i := 0 to MovieList.Count - 1 do
+    begin
+      Movie := MovieList.Items[i];
+      Key := Trim(AnsiLowerCase(Movie.strOriginalTitle));
+      if Key = '' then Continue;
+      if not Map.Find(Key, j) then
       begin
-        Movie := MovieList.Items[i];
-        Key := Trim(AnsiLowerCase(Movie.strOriginalTitle));
-        if Key = '' then Continue;
-        if not Map.Find(Key, j) then
-        begin
-          Bucket := TList.Create;
-          Map.AddObject(Key, Bucket);
-        end else
-          Bucket := TList(Map.Objects[j]);
-        Bucket.Add(Movie);
-      end;
-      MovieCount := 0;
-      GroupCount := 0;
-      for i := 0 to Map.Count - 1 do
+        Bucket := TList.Create;
+        Map.AddObject(Key, Bucket);
+      end else
+        Bucket := TList(Map.Objects[j]);
+      Bucket.Add(Movie);
+    end;
+    MovieCount := 0;
+    GroupCount := 0;
+    for i := 0 to Map.Count - 1 do
+    begin
+      Bucket := TList(Map.Objects[i]);
+      if Bucket.Count > 1 then
       begin
-        Bucket := TList(Map.Objects[i]);
-        if Bucket.Count > 1 then
-        begin
-          Inc(GroupCount);
-          for j := 0 to Bucket.Count - 1 do
-          begin
-            SelectMovieByRef(TMovie(Bucket[j]));
-            Inc(MovieCount);
-          end;
-        end;
+        Inc(GroupCount);
+        Inc(MovieCount, Bucket.Count);
+        FDuplicateTitles.Add(Map[i]);
       end;
-    finally
-      for i := 0 to Map.Count - 1 do
-        TList(Map.Objects[i]).Free;
-      Map.Free;
     end;
   finally
-    ListView1.Items.EndUpdate;
-    FullExpandOrCollapse := False;
+    for i := 0 to Map.Count - 1 do
+      TList(Map.Objects[i]).Free;
+    Map.Free;
   end;
-  ThumbsViewer.CalcView(True);
-  ThumbsViewer.Invalidate;
-  ListView1EnsureVisiblePlus;
-  ListView1AfterSelectionChange(nil);
+
   if MovieCount = 0 then
-    MessageWin.Execute('Aucun doublon trouvé (même titre original).', mtInformation, [mbOk])
-  else
-    MessageWin.Execute(Format(
-      '%d film(s) sélectionné(s), répartis en %d groupe(s) de doublons (même titre original).',
-      [MovieCount, GroupCount]), mtInformation, [mbOk]);
+  begin
+    ClearSpecialFilter;
+    MessageWin.Execute('Aucun doublon trouv' + #233 + ' (m' + #234 + 'me titre original).', mtInformation, [mbOk]);
+    Exit;
+  end;
+
+  FSpecialFilterMode := mfsDuplicates;
+  ActionFindDisplay.Checked := True;
+  RefreshMovieList;
+  MessageWin.Execute(Format(
+    '%d film(s) affich' + #233 + '(s), r' + #233 + 'partis en %d groupe(s) de doublons (m' + #234 + 'me titre original).',
+    [MovieCount, GroupCount]), mtInformation, [mbOk]);
 end;
 
 {-------------------------------------------------------------------------------
@@ -5943,34 +5934,27 @@ var
   i, MovieCount: Integer;
   Movie: TMovie;
 begin
-  FullExpandOrCollapse := True;
-  ListView1.Items.BeginUpdate;
-  try
-    ListView1.DeselectAll;
-    MovieCount := 0;
-    for i := 0 to MovieList.Count - 1 do
-    begin
-      Movie := MovieList.Items[i];
-      if (Movie.Picture = nil) or
-         (Movie.Picture.GetPictureStatus(FCatalogFile.CurrentFile) = mpsNone) then
-      begin
-        SelectMovieByRef(Movie);
-        Inc(MovieCount);
-      end;
-    end;
-  finally
-    ListView1.Items.EndUpdate;
-    FullExpandOrCollapse := False;
+  ClearSpecialFilter;
+  MovieCount := 0;
+  for i := 0 to MovieList.Count - 1 do
+  begin
+    Movie := MovieList.Items[i];
+    if (Movie.Picture = nil) or
+       (Movie.Picture.GetPictureStatus(FCatalogFile.CurrentFile) = mpsNone) then
+      Inc(MovieCount);
   end;
-  ThumbsViewer.CalcView(True);
-  ThumbsViewer.Invalidate;
-  ListView1EnsureVisiblePlus;
-  ListView1AfterSelectionChange(nil);
+
   if MovieCount = 0 then
-    MessageWin.Execute('Tous les films ont une jaquette.', mtInformation, [mbOk])
-  else
-    MessageWin.Execute(Format('%d film(s) sans jaquette sélectionné(s).', [MovieCount]),
-      mtInformation, [mbOk]);
+  begin
+    MessageWin.Execute('Tous les films ont une jaquette.', mtInformation, [mbOk]);
+    Exit;
+  end;
+
+  FSpecialFilterMode := mfsNoPicture;
+  ActionFindDisplay.Checked := True;
+  RefreshMovieList;
+  MessageWin.Execute(Format('%d film(s) sans jaquette affich' + #233 + '(s).', [MovieCount]),
+    mtInformation, [mbOk]);
 end;
 
 {-------------------------------------------------------------------------------
@@ -5981,33 +5965,26 @@ var
   i, MovieCount: Integer;
   Movie: TMovie;
 begin
-  FullExpandOrCollapse := True;
-  ListView1.Items.BeginUpdate;
-  try
-    ListView1.DeselectAll;
-    MovieCount := 0;
-    for i := 0 to MovieList.Count - 1 do
-    begin
-      Movie := MovieList.Items[i];
-      if Trim(Movie.strDescription) = '' then
-      begin
-        SelectMovieByRef(Movie);
-        Inc(MovieCount);
-      end;
-    end;
-  finally
-    ListView1.Items.EndUpdate;
-    FullExpandOrCollapse := False;
+  ClearSpecialFilter;
+  MovieCount := 0;
+  for i := 0 to MovieList.Count - 1 do
+  begin
+    Movie := MovieList.Items[i];
+    if Trim(Movie.strDescription) = '' then
+      Inc(MovieCount);
   end;
-  ThumbsViewer.CalcView(True);
-  ThumbsViewer.Invalidate;
-  ListView1EnsureVisiblePlus;
-  ListView1AfterSelectionChange(nil);
+
   if MovieCount = 0 then
-    MessageWin.Execute('Tous les films ont une description.', mtInformation, [mbOk])
-  else
-    MessageWin.Execute(Format('%d film(s) sans description sélectionné(s).', [MovieCount]),
-      mtInformation, [mbOk]);
+  begin
+    MessageWin.Execute('Tous les films ont une description.', mtInformation, [mbOk]);
+    Exit;
+  end;
+
+  FSpecialFilterMode := mfsNoDescription;
+  ActionFindDisplay.Checked := True;
+  RefreshMovieList;
+  MessageWin.Execute(Format('%d film(s) sans description affich' + #233 + '(s).', [MovieCount]),
+    mtInformation, [mbOk]);
 end;
 
 {-------------------------------------------------------------------------------
@@ -6722,6 +6699,8 @@ procedure TMainWindow.FormDestroy(Sender: TObject);
 var
   i: integer;
 begin
+  FDuplicateTitles.Free;
+
   {ThumbsViewer}
   ThumbsViewerStop;
   ThumbJPEG.Free;
@@ -8236,6 +8215,7 @@ end;
 
 procedure TMainWindow.ActionFindDisplayExecute(Sender: TObject);
 begin
+  ClearSpecialFilter; // manually toggling the classic search cancels any active special filter
   ActionFindFindnext.Enabled := not ActionFindDisplay.Checked;
   RefreshMovieList;
 end;
@@ -8274,6 +8254,7 @@ procedure TMainWindow.cbxFieldChange(Sender: TObject);
 var
   AdvancedSearch: Boolean;
 begin
+  ClearSpecialFilter; // changing the classic search field cancels any active special filter
   TimerSearch.Enabled := False;
   TimerSearch.Interval := 300;
   TimerSearch.Enabled := True;
@@ -8299,6 +8280,7 @@ end;
 
 procedure TMainWindow.EValueChange(Sender: TObject);
 begin
+  ClearSpecialFilter; // typing a new classic search cancels any active special filter
   TimerSearch.Enabled := False;
   TimerSearch.Interval := 500;
   TimerSearch.Enabled := True;

@@ -2154,22 +2154,22 @@ object MainWindow: TMainWindow
     object ActionFindDuplicates: TAction
       Category = 'Movie'
       Caption = 'Doublons (m'#234'me titre original)'
-      Hint = 'Rechercher les doublons|S'#233'lectionne les films qui partagent le ' +
-        'm'#234'me titre original'
+      Hint = 'Rechercher les doublons|Affiche seulement les films qui partagen' +
+        't le m'#234'me titre original'
       OnExecute = ActionFindDuplicatesExecute
     end
     object ActionSelectNoPicture: TAction
       Category = 'Movie'
       Caption = 'Sans jaquette'
-      Hint = 'Films sans jaquette|S'#233'lectionne les films qui n'#39'ont pas de jaqu' +
-        'ette'
+      Hint = 'Films sans jaquette|Affiche seulement les films qui n'#39'ont pas d' +
+        'e jaquette'
       OnExecute = ActionSelectNoPictureExecute
     end
     object ActionSelectNoDescription: TAction
       Category = 'Movie'
       Caption = 'Sans description'
-      Hint = 'Films sans description|S'#233'lectionne les films dont la descriptio' +
-        'n est vide'
+      Hint = 'Films sans description|Affiche seulement les films dont la desc' +
+        'ription est vide'
       OnExecute = ActionSelectNoDescriptionExecute
     end
     object ActionPicSaveAs: TAction
