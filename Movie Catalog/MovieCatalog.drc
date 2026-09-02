@@ -8,265 +8,264 @@
   resources were bound to the produced executable.
 */
 
-#define DBConsts_SInvalidFormatType 64752
-#define DBConsts_SCouldNotParseTimeStamp 64753
-#define DBConsts_SInvalidSqlTimeStamp 64754
-#define DBConsts_SDataSetMissing 64768
-#define DBConsts_SCircularDataLink 64769
-#define DBConsts_SLookupInfoError 64770
-#define DBConsts_SDataSetOpen 64771
-#define DBConsts_SNotEditing 64772
-#define DBConsts_SDataSetClosed 64773
-#define DBConsts_SNestedDataSetClass 64774
-#define DBConsts_STextFalse 64775
-#define DBConsts_STextTrue 64776
-#define DBConsts_SProviderSQLNotSupported 64777
-#define DBConsts_SProviderExecuteNotSupported 64778
-#define DBConsts_SDataSetUnidirectional 64779
-#define DBConsts_SUnassignedVar 64780
-#define DBConsts_SRecordNotFound 64781
-#define DBConsts_SBcdOverflow 64782
-#define DBConsts_SInvalidBcdValue 64783
-#define DBConsts_SUnknownFieldType 64784
-#define DBConsts_SFieldNameMissing 64785
-#define DBConsts_SDuplicateFieldName 64786
-#define DBConsts_SFieldNotFound 64787
-#define DBConsts_SFieldAccessError 64788
-#define DBConsts_SFieldValueError 64789
-#define DBConsts_SFieldRangeError 64790
-#define DBConsts_SBcdFieldRangeError 64791
-#define DBConsts_SInvalidIntegerValue 64792
-#define DBConsts_SInvalidBoolValue 64793
-#define DBConsts_SInvalidFloatValue 64794
-#define DBConsts_SFieldTypeMismatch 64795
-#define DBConsts_SFieldSizeMismatch 64796
-#define DBConsts_SInvalidVarByteArray 64797
-#define DBConsts_SFieldOutOfRange 64798
-#define DBConsts_SFieldRequired 64799
-#define IdResourceStringsSSPI_RSHTTPSSPINoRenegotiation 64800
-#define IdResourceStringsSSPI_RSHTTPSSPINoContext 64801
-#define IdResourceStringsSSPI_RSHTTPSSPIPKU2UCertFailure 64802
-#define IdResourceStringsSSPI_RSHTTPSSPIMutualAuthFailed 64803
-#define IdResourceStringsSSPI_RSHTTPSSPIUnknwonError 64804
-#define IdResourceStringsSSPI_RSHTTPSSPIErrorMsg 64805
-#define IdResourceStringsSSPI_RSHTTPSSPIInterfaceInitFailed 64806
-#define IdResourceStringsSSPI_RSHTTPSSPINoPkgInfoSpecified 64807
-#define IdResourceStringsSSPI_RSHTTPSSPINoCredentialHandle 64808
-#define IdResourceStringsSSPI_RSHTTPSSPICanNotChangeCredentials 64809
-#define IdResourceStringsSSPI_RSHTTPSSPIUnknwonCredentialUse 64810
-#define IdResourceStringsSSPI_RSHTTPSSPIDoAuquireCredentialHandle 64811
-#define IdResourceStringsSSPI_RSHTTPSSPICompleteTokenNotSupported 64812
-#define IdZLibConst_sZLibError 64813
-#define DBConsts_SInvalidFieldSize 64814
-#define DBConsts_SInvalidFieldKind 64815
-#define IdResourceStringsSSPI_RSHTTPSSPIDowngradeDetected 64816
-#define IdResourceStringsSSPI_RSHTTPSSPISmartcardCertRevoked 64817
-#define IdResourceStringsSSPI_RSHTTPSSPIIssuingCAUntrusted 64818
-#define IdResourceStringsSSPI_RSHTTPSSPIRevocationOffline 64819
-#define IdResourceStringsSSPI_RSHTTPSSPIPKInitClientFailure 64820
-#define IdResourceStringsSSPI_RSHTTPSSPISmartcardExpired 64821
-#define IdResourceStringsSSPI_RSHTTPSSPINoS4UProtSupport 64822
-#define IdResourceStringsSSPI_RSHTTPSSPICrossRealmDeligationFailure 64823
-#define IdResourceStringsSSPI_RSHTTPSSPIRevocationOfflineKDC 64824
-#define IdResourceStringsSSPI_RSHTTPSSPICAUntrustedKDC 64825
-#define IdResourceStringsSSPI_RSHTTPSSPIKDCCertExpired 64826
-#define IdResourceStringsSSPI_RSHTTPSSPIKDCCertRevoked 64827
-#define IdResourceStringsSSPI_RSHTTPSSPISignatureNeeded 64828
-#define IdResourceStringsSSPI_RSHTTPSSPIInvalidParameter 64829
-#define IdResourceStringsSSPI_RSHTTPSSPIDeligationPolicy 64830
-#define IdResourceStringsSSPI_RSHTTPSSPIPolicyNTLMOnly 64831
-#define IdResourceStringsSSPI_RSHTTPSSPIMustBeKDC 64832
-#define IdResourceStringsSSPI_RSHTTPSSPIStrongCryptoNotSupported 64833
-#define IdResourceStringsSSPI_RSHTTPSSPIKDCReplyTooManyPrincipals 64834
-#define IdResourceStringsSSPI_RSHTTPSSPINoPAData 64835
-#define IdResourceStringsSSPI_RSHTTPSSPIPKInitNameMismatch 64836
-#define IdResourceStringsSSPI_RSHTTPSSPISmartcardLogonReq 64837
-#define IdResourceStringsSSPI_RSHTTPSSPISysShutdownInProg 64838
-#define IdResourceStringsSSPI_RSHTTPSSPIKDCInvalidRequest 64839
-#define IdResourceStringsSSPI_RSHTTPSSPIKDCUnableToRefer 64840
-#define IdResourceStringsSSPI_RSHTTPSSPIKDCETypeUnknown 64841
-#define IdResourceStringsSSPI_RSHTTPSSPIUnsupPreauth 64842
-#define IdResourceStringsSSPI_RSHTTPSSPIDeligationReq 64843
-#define IdResourceStringsSSPI_RSHTTPSSPIBadBindings 64844
-#define IdResourceStringsSSPI_RSHTTPSSPIMultipleAccounts 64845
-#define IdResourceStringsSSPI_RSHTTPSSPINoKerbKey 64846
-#define IdResourceStringsSSPI_RSHTTPSSPICertWrongUsage 64847
-#define IdResourceStringsSSPI_RSHTTPSSPINoLSACode 64848
-#define IdResourceStringsSSPI_RSHTTPSSPITimeScew 64849
-#define IdResourceStringsSSPI_RSHTTPSSPIUntrustedRoot 64850
-#define IdResourceStringsSSPI_RSHTTPSSPIIllegalMessage 64851
-#define IdResourceStringsSSPI_RSHTTPSSPICertUnknown 64852
-#define IdResourceStringsSSPI_RSHTTPSSPICertExpired 64853
-#define IdResourceStringsSSPI_RSHTTPSSPIEncryptionFailure 64854
-#define IdResourceStringsSSPI_RSHTTPSSPIDecryptionFailure 64855
-#define IdResourceStringsSSPI_RSHTTPSSPIAlgorithmMismatch 64856
-#define IdResourceStringsSSPI_RSHTTPSSPISecurityQOSFailure 64857
-#define IdResourceStringsSSPI_RSHTTPSSPISecCtxWasDelBeforeUpdated 64858
-#define IdResourceStringsSSPI_RSHTTPSSPIClientNoTGTReply 64859
-#define IdResourceStringsSSPI_RSHTTPSSPILocalNoIPAddr 64860
-#define IdResourceStringsSSPI_RSHTTPSSPIWrongCredHandle 64861
-#define IdResourceStringsSSPI_RSHTTPSSPICryptoSysInvalid 64862
-#define IdResourceStringsSSPI_RSHTTPSSPIMaxTicketRef 64863
-#define IdResourceStringsSSPI_RSHTTPSSPINoCredentials 64864
-#define IdResourceStringsSSPI_RSHTTPSSPIMessageAltered 64865
-#define IdResourceStringsSSPI_RSHTTPSSPIOutOfSequence 64866
-#define IdResourceStringsSSPI_RSHTTPSSPINoAuthAuthority 64867
-#define IdResourceStringsSSPI_RSHTTPSSPIContinueNeeded 64868
-#define IdResourceStringsSSPI_RSHTTPSSPICompleteNeeded 64869
-#define IdResourceStringsSSPI_RSHTTPSSPICompleteContinueNeeded 64870
-#define IdResourceStringsSSPI_RSHTTPSSPILocalLogin 64871
-#define IdResourceStringsSSPI_RSHTTPSSPIBadPackageID 64872
-#define IdResourceStringsSSPI_RSHTTPSSPIContextExpired 64873
-#define IdResourceStringsSSPI_RSHTTPSSPIIncompleteMessage 64874
-#define IdResourceStringsSSPI_RSHTTPSSPIIncompleteCredentialNotInit 64875
-#define IdResourceStringsSSPI_RSHTTPSSPIBufferTooSmall 64876
-#define IdResourceStringsSSPI_RSHTTPSSPIIncompleteCredentialsInit 64877
-#define IdResourceStringsSSPI_RSHTTPSSPIRengotiate 64878
-#define IdResourceStringsSSPI_RSHTTPSSPIWrongPrincipal 64879
-#define IdResourceStringsOpenSSL_RSOSSLHandshakeDone 64880
-#define IdResourceStringsSSPI_RSHTTPSSPISuccess 64881
-#define IdResourceStringsSSPI_RSHTTPSSPINotEnoughMem 64882
-#define IdResourceStringsSSPI_RSHTTPSSPIInvalidHandle 64883
-#define IdResourceStringsSSPI_RSHTTPSSPIFuncNotSupported 64884
-#define IdResourceStringsSSPI_RSHTTPSSPIUnknownTarget 64885
-#define IdResourceStringsSSPI_RSHTTPSSPIInternalError 64886
-#define IdResourceStringsSSPI_RSHTTPSSPISecPackageNotFound 64887
-#define IdResourceStringsSSPI_RSHTTPSSPINotOwner 64888
-#define IdResourceStringsSSPI_RSHTTPSSPIPackageCannotBeInstalled 64889
-#define IdResourceStringsSSPI_RSHTTPSSPIInvalidToken 64890
-#define IdResourceStringsSSPI_RSHTTPSSPICannotPack 64891
-#define IdResourceStringsSSPI_RSHTTPSSPIQOPNotSupported 64892
-#define IdResourceStringsSSPI_RSHTTPSSPINoImpersonation 64893
-#define IdResourceStringsSSPI_RSHTTPSSPILoginDenied 64894
-#define IdResourceStringsSSPI_RSHTTPSSPIUnknownCredentials 64895
-#define IdResourceStringsOpenSSL_RSOSSFailedToLoad 64896
-#define IdResourceStringsOpenSSL_RSOSSLModeNotSet 64897
-#define IdResourceStringsOpenSSL_RSOSSLCouldNotLoadSSLLibrary 64898
-#define IdResourceStringsOpenSSL_RSOSSLStatusString 64899
-#define IdResourceStringsOpenSSL_RSOSSLAlert 64900
-#define IdResourceStringsOpenSSL_RSOSSLReadAlert 64901
-#define IdResourceStringsOpenSSL_RSOSSLWriteAlert 64902
-#define IdResourceStringsOpenSSL_RSOSSLAcceptLoop 64903
-#define IdResourceStringsOpenSSL_RSOSSLAcceptError 64904
-#define IdResourceStringsOpenSSL_RSOSSLAcceptFailed 64905
-#define IdResourceStringsOpenSSL_RSOSSLAcceptExit 64906
-#define IdResourceStringsOpenSSL_RSOSSLConnectLoop 64907
-#define IdResourceStringsOpenSSL_RSOSSLConnectError 64908
-#define IdResourceStringsOpenSSL_RSOSSLConnectFailed 64909
-#define IdResourceStringsOpenSSL_RSOSSLConnectExit 64910
-#define IdResourceStringsOpenSSL_RSOSSLHandshakeStart 64911
-#define TeeConst_TeeMsg_FunctionAdd 64912
-#define TeeConst_TeeMsg_FunctionSubtract 64913
-#define TeeConst_TeeMsg_FunctionMultiply 64914
-#define TeeConst_TeeMsg_FunctionDivide 64915
-#define TeeConst_TeeMsg_FunctionHigh 64916
-#define TeeConst_TeeMsg_FunctionLow 64917
-#define TeeConst_TeeMsg_FunctionAverage 64918
-#define TeeConst_TeeMsg_DefaultFontName 64919
-#define TeeConst_TeeMsg_CheckPointerSize 64920
-#define TeeConst_TeeMsg_FunctionPeriod 64921
-#define TeeConst_TeeMsg_PieOther 64922
-#define TeeConst_TeeMsg_ValuesX 64923
-#define TeeConst_TeeMsg_ValuesY 64924
-#define TeeConst_TeeMsg_ValuesPie 64925
-#define TeeConst_TeeMsg_ValuesBar 64926
-#define TeeConst_TeeMsg_ValuesAngle 64927
-#define TeeConst_TeeMsg_GalleryBar 64928
-#define TeeConst_TeeMsg_GalleryHorizBar 64929
-#define TeeConst_TeeMsg_GalleryPie 64930
-#define TeeConst_TeeMsg_GalleryFastLine 64931
-#define TeeConst_TeeMsg_Rotation 64932
-#define TeeConst_TeeMsg_PieSample1 64933
-#define TeeConst_TeeMsg_PieSample2 64934
-#define TeeConst_TeeMsg_PieSample3 64935
-#define TeeConst_TeeMsg_PieSample4 64936
-#define TeeConst_TeeMsg_PieSample5 64937
-#define TeeConst_TeeMsg_PieSample6 64938
-#define TeeConst_TeeMsg_PieSample7 64939
-#define TeeConst_TeeMsg_PieSample8 64940
-#define TeeConst_TeeMsg_GalleryStandard 64941
-#define TeeConst_TeeMsg_GalleryFunctions 64942
-#define TeeConst_TeeMsg_DefaultFontSize 64943
-#define TeeConst_TeeMsg_AxisMinMax 64944
-#define TeeConst_TeeMsg_AxisMaxMin 64945
-#define TeeConst_TeeMsg_AxisLogBase 64946
-#define TeeConst_TeeMsg_MaxPointsPerPage 64947
-#define TeeConst_TeeMsg_3dPercent 64948
-#define TeeConst_TeeMsg_CircularSeries 64949
-#define TeeConst_TeeMsg_BarWidthPercent 64950
-#define TeeConst_TeeMsg_BarOffsetPercent 64951
-#define TeeConst_TeeMsg_DefaultPercentOf 64952
-#define TeeConst_TeeMsg_DefPercentFormat 64953
-#define TeeConst_TeeMsg_DefValueFormat 64954
-#define TeeConst_TeeMsg_AxisTitle 64955
-#define TeeConst_TeeMsg_AxisLabels 64956
-#define TeeConst_TeeMsg_GalleryLine 64957
-#define TeeConst_TeeMsg_GalleryPoint 64958
-#define TeeConst_TeeMsg_GalleryArea 64959
-#define SynEditStrConst_SYNS_FilterHTML 64960
-#define SynEditStrConst_SYNS_LangHTML 64961
-#define SynEditStrConst_SYNS_LangPascal 64962
-#define SynEditTextBuffer_SListIndexOutOfBounds 64963
-#define SynEditTextBuffer_SInvalidCapacity 64964
-#define TeeConst_TeeMsg_LegendTopPos 64965
-#define TeeConst_TeeMsg_LegendFirstValue 64966
-#define TeeConst_TeeMsg_LegendColorWidth 64967
-#define TeeConst_TeeMsg_SeriesSetDataSource 64968
-#define TeeConst_TeeMsg_SeriesInvDataSource 64969
-#define TeeConst_TeeMsg_FillSample 64970
-#define TeeConst_TeeMsg_Angle 64971
-#define TeeConst_TeeMsg_AxisLogDateTime 64972
-#define TeeConst_TeeMsg_AxisLogNotPositive 64973
-#define TeeConst_TeeMsg_AxisLabelSep 64974
-#define TeeConst_TeeMsg_AxisIncrementNeg 64975
-#define SynEditStrConst_SYNS_AttrFloat 64976
-#define SynEditStrConst_SYNS_AttrHexadecimal 64977
-#define SynEditStrConst_SYNS_AttrIdentifier 64978
-#define SynEditStrConst_SYNS_AttrNumber 64979
-#define SynEditStrConst_SYNS_AttrPreprocessor 64980
-#define SynEditStrConst_SYNS_AttrReservedWord 64981
-#define SynEditStrConst_SYNS_AttrSpace 64982
-#define SynEditStrConst_SYNS_AttrString 64983
-#define SynEditStrConst_SYNS_AttrSymbol 64984
-#define SynEditStrConst_SYNS_AttrText 64985
-#define SynEditStrConst_SYNS_AttrUnknownWord 64986
-#define SynEditStrConst_SYNS_AttrValue 64987
-#define SynEditStrConst_SYNS_ScrollInfoFmt 64988
-#define SynEditStrConst_SYNS_ScrollInfoFmtTop 64989
-#define SynEditStrConst_SYNS_EDuplicateShortcut 64990
-#define SynEditStrConst_SYNS_FilterPascal 64991
-#define pnglang_EPNGCannotAssignChunkText 64992
-#define pnglang_EPNGUnexpectedEndText 64993
-#define pnglang_EPNGNoImageDataText 64994
-#define pnglang_EPNGOutMemoryText 64995
-#define pnglang_EPNGHeaderNotPresentText 64996
-#define pnglang_EInvalidNewSize 64997
-#define AntJvSpin_RsEOutOfRangeFloat 64998
-#define IdResourceStringsUriUtils_RSUTF16IndexOutOfRange 64999
-#define IdResourceStringsUriUtils_RSUTF16InvalidHighSurrogate 65000
-#define IdResourceStringsUriUtils_RSUTF16InvalidLowSurrogate 65001
-#define IdResourceStringsUriUtils_RSUTF16MissingLowSurrogate 65002
-#define AntJvScrollText_RC_TestText 65003
-#define SynEditStrConst_SYNS_AttrAssembler 65004
-#define SynEditStrConst_SYNS_AttrCharacter 65005
-#define SynEditStrConst_SYNS_AttrComment 65006
-#define SynEditStrConst_SYNS_AttrEscapeAmpersand 65007
-#define TBXConsts_STBXCannotUnregisterUnknownTheme 65008
-#define TBXConsts_STBXUnknownTheme 65009
-#define TBXConsts_STBXCannotReleaseTheme 65010
-#define TBXConsts_STBXAutoEmptyItemCaption 65011
-#define pnglang_EPngInvalidCRCText 65012
-#define pnglang_EPNGInvalidIHDRText 65013
-#define pnglang_EPNGMissingMultipleIDATText 65014
-#define pnglang_EPNGZLIBErrorText 65015
-#define pnglang_EPNGInvalidPaletteText 65016
-#define pnglang_EPNGInvalidFileHeaderText 65017
-#define pnglang_EPNGIHDRNotFirstText 65018
-#define pnglang_EPNGSizeExceedsText 65019
-#define pnglang_EPNGUnknownPalEntryText 65020
-#define pnglang_EPNGUnknownCriticalChunkText 65021
-#define pnglang_EPNGUnknownCompressionText 65022
-#define pnglang_EPNGUnknownInterlaceText 65023
+#define DBConsts_SCouldNotParseTimeStamp 64752
+#define DBConsts_SInvalidSqlTimeStamp 64753
+#define DBConsts_SCircularDataLink 64768
+#define DBConsts_SLookupInfoError 64769
+#define DBConsts_SDataSetOpen 64770
+#define DBConsts_SNotEditing 64771
+#define DBConsts_SDataSetClosed 64772
+#define DBConsts_SNestedDataSetClass 64773
+#define DBConsts_STextFalse 64774
+#define DBConsts_STextTrue 64775
+#define DBConsts_SProviderSQLNotSupported 64776
+#define DBConsts_SProviderExecuteNotSupported 64777
+#define DBConsts_SDataSetUnidirectional 64778
+#define DBConsts_SUnassignedVar 64779
+#define DBConsts_SRecordNotFound 64780
+#define DBConsts_SBcdOverflow 64781
+#define DBConsts_SInvalidBcdValue 64782
+#define DBConsts_SInvalidFormatType 64783
+#define DBConsts_SFieldNameMissing 64784
+#define DBConsts_SDuplicateFieldName 64785
+#define DBConsts_SFieldNotFound 64786
+#define DBConsts_SFieldAccessError 64787
+#define DBConsts_SFieldValueError 64788
+#define DBConsts_SFieldRangeError 64789
+#define DBConsts_SBcdFieldRangeError 64790
+#define DBConsts_SInvalidIntegerValue 64791
+#define DBConsts_SInvalidBoolValue 64792
+#define DBConsts_SInvalidFloatValue 64793
+#define DBConsts_SFieldTypeMismatch 64794
+#define DBConsts_SFieldSizeMismatch 64795
+#define DBConsts_SInvalidVarByteArray 64796
+#define DBConsts_SFieldOutOfRange 64797
+#define DBConsts_SFieldRequired 64798
+#define DBConsts_SDataSetMissing 64799
+#define IdResourceStringsSSPI_RSHTTPSSPINoContext 64800
+#define IdResourceStringsSSPI_RSHTTPSSPIPKU2UCertFailure 64801
+#define IdResourceStringsSSPI_RSHTTPSSPIMutualAuthFailed 64802
+#define IdResourceStringsSSPI_RSHTTPSSPIUnknwonError 64803
+#define IdResourceStringsSSPI_RSHTTPSSPIErrorMsg 64804
+#define IdResourceStringsSSPI_RSHTTPSSPIInterfaceInitFailed 64805
+#define IdResourceStringsSSPI_RSHTTPSSPINoPkgInfoSpecified 64806
+#define IdResourceStringsSSPI_RSHTTPSSPINoCredentialHandle 64807
+#define IdResourceStringsSSPI_RSHTTPSSPICanNotChangeCredentials 64808
+#define IdResourceStringsSSPI_RSHTTPSSPIUnknwonCredentialUse 64809
+#define IdResourceStringsSSPI_RSHTTPSSPIDoAuquireCredentialHandle 64810
+#define IdResourceStringsSSPI_RSHTTPSSPICompleteTokenNotSupported 64811
+#define IdZLibConst_sZLibError 64812
+#define DBConsts_SInvalidFieldSize 64813
+#define DBConsts_SInvalidFieldKind 64814
+#define DBConsts_SUnknownFieldType 64815
+#define IdResourceStringsSSPI_RSHTTPSSPISmartcardCertRevoked 64816
+#define IdResourceStringsSSPI_RSHTTPSSPIIssuingCAUntrusted 64817
+#define IdResourceStringsSSPI_RSHTTPSSPIRevocationOffline 64818
+#define IdResourceStringsSSPI_RSHTTPSSPIPKInitClientFailure 64819
+#define IdResourceStringsSSPI_RSHTTPSSPISmartcardExpired 64820
+#define IdResourceStringsSSPI_RSHTTPSSPINoS4UProtSupport 64821
+#define IdResourceStringsSSPI_RSHTTPSSPICrossRealmDeligationFailure 64822
+#define IdResourceStringsSSPI_RSHTTPSSPIRevocationOfflineKDC 64823
+#define IdResourceStringsSSPI_RSHTTPSSPICAUntrustedKDC 64824
+#define IdResourceStringsSSPI_RSHTTPSSPIKDCCertExpired 64825
+#define IdResourceStringsSSPI_RSHTTPSSPIKDCCertRevoked 64826
+#define IdResourceStringsSSPI_RSHTTPSSPISignatureNeeded 64827
+#define IdResourceStringsSSPI_RSHTTPSSPIInvalidParameter 64828
+#define IdResourceStringsSSPI_RSHTTPSSPIDeligationPolicy 64829
+#define IdResourceStringsSSPI_RSHTTPSSPIPolicyNTLMOnly 64830
+#define IdResourceStringsSSPI_RSHTTPSSPINoRenegotiation 64831
+#define IdResourceStringsSSPI_RSHTTPSSPIStrongCryptoNotSupported 64832
+#define IdResourceStringsSSPI_RSHTTPSSPIKDCReplyTooManyPrincipals 64833
+#define IdResourceStringsSSPI_RSHTTPSSPINoPAData 64834
+#define IdResourceStringsSSPI_RSHTTPSSPIPKInitNameMismatch 64835
+#define IdResourceStringsSSPI_RSHTTPSSPISmartcardLogonReq 64836
+#define IdResourceStringsSSPI_RSHTTPSSPISysShutdownInProg 64837
+#define IdResourceStringsSSPI_RSHTTPSSPIKDCInvalidRequest 64838
+#define IdResourceStringsSSPI_RSHTTPSSPIKDCUnableToRefer 64839
+#define IdResourceStringsSSPI_RSHTTPSSPIKDCETypeUnknown 64840
+#define IdResourceStringsSSPI_RSHTTPSSPIUnsupPreauth 64841
+#define IdResourceStringsSSPI_RSHTTPSSPIDeligationReq 64842
+#define IdResourceStringsSSPI_RSHTTPSSPIBadBindings 64843
+#define IdResourceStringsSSPI_RSHTTPSSPIMultipleAccounts 64844
+#define IdResourceStringsSSPI_RSHTTPSSPINoKerbKey 64845
+#define IdResourceStringsSSPI_RSHTTPSSPICertWrongUsage 64846
+#define IdResourceStringsSSPI_RSHTTPSSPIDowngradeDetected 64847
+#define IdResourceStringsSSPI_RSHTTPSSPITimeScew 64848
+#define IdResourceStringsSSPI_RSHTTPSSPIUntrustedRoot 64849
+#define IdResourceStringsSSPI_RSHTTPSSPIIllegalMessage 64850
+#define IdResourceStringsSSPI_RSHTTPSSPICertUnknown 64851
+#define IdResourceStringsSSPI_RSHTTPSSPICertExpired 64852
+#define IdResourceStringsSSPI_RSHTTPSSPIEncryptionFailure 64853
+#define IdResourceStringsSSPI_RSHTTPSSPIDecryptionFailure 64854
+#define IdResourceStringsSSPI_RSHTTPSSPIAlgorithmMismatch 64855
+#define IdResourceStringsSSPI_RSHTTPSSPISecurityQOSFailure 64856
+#define IdResourceStringsSSPI_RSHTTPSSPISecCtxWasDelBeforeUpdated 64857
+#define IdResourceStringsSSPI_RSHTTPSSPIClientNoTGTReply 64858
+#define IdResourceStringsSSPI_RSHTTPSSPILocalNoIPAddr 64859
+#define IdResourceStringsSSPI_RSHTTPSSPIWrongCredHandle 64860
+#define IdResourceStringsSSPI_RSHTTPSSPICryptoSysInvalid 64861
+#define IdResourceStringsSSPI_RSHTTPSSPIMaxTicketRef 64862
+#define IdResourceStringsSSPI_RSHTTPSSPIMustBeKDC 64863
+#define IdResourceStringsSSPI_RSHTTPSSPIMessageAltered 64864
+#define IdResourceStringsSSPI_RSHTTPSSPIOutOfSequence 64865
+#define IdResourceStringsSSPI_RSHTTPSSPINoAuthAuthority 64866
+#define IdResourceStringsSSPI_RSHTTPSSPIContinueNeeded 64867
+#define IdResourceStringsSSPI_RSHTTPSSPICompleteNeeded 64868
+#define IdResourceStringsSSPI_RSHTTPSSPICompleteContinueNeeded 64869
+#define IdResourceStringsSSPI_RSHTTPSSPILocalLogin 64870
+#define IdResourceStringsSSPI_RSHTTPSSPIBadPackageID 64871
+#define IdResourceStringsSSPI_RSHTTPSSPIContextExpired 64872
+#define IdResourceStringsSSPI_RSHTTPSSPIIncompleteMessage 64873
+#define IdResourceStringsSSPI_RSHTTPSSPIIncompleteCredentialNotInit 64874
+#define IdResourceStringsSSPI_RSHTTPSSPIBufferTooSmall 64875
+#define IdResourceStringsSSPI_RSHTTPSSPIIncompleteCredentialsInit 64876
+#define IdResourceStringsSSPI_RSHTTPSSPIRengotiate 64877
+#define IdResourceStringsSSPI_RSHTTPSSPIWrongPrincipal 64878
+#define IdResourceStringsSSPI_RSHTTPSSPINoLSACode 64879
+#define IdResourceStringsSSPI_RSHTTPSSPISuccess 64880
+#define IdResourceStringsSSPI_RSHTTPSSPINotEnoughMem 64881
+#define IdResourceStringsSSPI_RSHTTPSSPIInvalidHandle 64882
+#define IdResourceStringsSSPI_RSHTTPSSPIFuncNotSupported 64883
+#define IdResourceStringsSSPI_RSHTTPSSPIUnknownTarget 64884
+#define IdResourceStringsSSPI_RSHTTPSSPIInternalError 64885
+#define IdResourceStringsSSPI_RSHTTPSSPISecPackageNotFound 64886
+#define IdResourceStringsSSPI_RSHTTPSSPINotOwner 64887
+#define IdResourceStringsSSPI_RSHTTPSSPIPackageCannotBeInstalled 64888
+#define IdResourceStringsSSPI_RSHTTPSSPIInvalidToken 64889
+#define IdResourceStringsSSPI_RSHTTPSSPICannotPack 64890
+#define IdResourceStringsSSPI_RSHTTPSSPIQOPNotSupported 64891
+#define IdResourceStringsSSPI_RSHTTPSSPINoImpersonation 64892
+#define IdResourceStringsSSPI_RSHTTPSSPILoginDenied 64893
+#define IdResourceStringsSSPI_RSHTTPSSPIUnknownCredentials 64894
+#define IdResourceStringsSSPI_RSHTTPSSPINoCredentials 64895
+#define IdResourceStringsOpenSSL_RSOSSLModeNotSet 64896
+#define IdResourceStringsOpenSSL_RSOSSLCouldNotLoadSSLLibrary 64897
+#define IdResourceStringsOpenSSL_RSOSSLStatusString 64898
+#define IdResourceStringsOpenSSL_RSOSSLAlert 64899
+#define IdResourceStringsOpenSSL_RSOSSLReadAlert 64900
+#define IdResourceStringsOpenSSL_RSOSSLWriteAlert 64901
+#define IdResourceStringsOpenSSL_RSOSSLAcceptLoop 64902
+#define IdResourceStringsOpenSSL_RSOSSLAcceptError 64903
+#define IdResourceStringsOpenSSL_RSOSSLAcceptFailed 64904
+#define IdResourceStringsOpenSSL_RSOSSLAcceptExit 64905
+#define IdResourceStringsOpenSSL_RSOSSLConnectLoop 64906
+#define IdResourceStringsOpenSSL_RSOSSLConnectError 64907
+#define IdResourceStringsOpenSSL_RSOSSLConnectFailed 64908
+#define IdResourceStringsOpenSSL_RSOSSLConnectExit 64909
+#define IdResourceStringsOpenSSL_RSOSSLHandshakeStart 64910
+#define IdResourceStringsOpenSSL_RSOSSLHandshakeDone 64911
+#define TeeConst_TeeMsg_FunctionSubtract 64912
+#define TeeConst_TeeMsg_FunctionMultiply 64913
+#define TeeConst_TeeMsg_FunctionDivide 64914
+#define TeeConst_TeeMsg_FunctionHigh 64915
+#define TeeConst_TeeMsg_FunctionLow 64916
+#define TeeConst_TeeMsg_FunctionAverage 64917
+#define TeeConst_TeeMsg_DefaultFontName 64918
+#define TeeConst_TeeMsg_CheckPointerSize 64919
+#define TeeConst_TeeMsg_FunctionPeriod 64920
+#define TeeConst_TeeMsg_PieOther 64921
+#define TeeConst_TeeMsg_ValuesX 64922
+#define TeeConst_TeeMsg_ValuesY 64923
+#define TeeConst_TeeMsg_ValuesPie 64924
+#define TeeConst_TeeMsg_ValuesBar 64925
+#define TeeConst_TeeMsg_ValuesAngle 64926
+#define IdResourceStringsOpenSSL_RSOSSFailedToLoad 64927
+#define TeeConst_TeeMsg_GalleryHorizBar 64928
+#define TeeConst_TeeMsg_GalleryPie 64929
+#define TeeConst_TeeMsg_GalleryFastLine 64930
+#define TeeConst_TeeMsg_Rotation 64931
+#define TeeConst_TeeMsg_PieSample1 64932
+#define TeeConst_TeeMsg_PieSample2 64933
+#define TeeConst_TeeMsg_PieSample3 64934
+#define TeeConst_TeeMsg_PieSample4 64935
+#define TeeConst_TeeMsg_PieSample5 64936
+#define TeeConst_TeeMsg_PieSample6 64937
+#define TeeConst_TeeMsg_PieSample7 64938
+#define TeeConst_TeeMsg_PieSample8 64939
+#define TeeConst_TeeMsg_GalleryStandard 64940
+#define TeeConst_TeeMsg_GalleryFunctions 64941
+#define TeeConst_TeeMsg_DefaultFontSize 64942
+#define TeeConst_TeeMsg_FunctionAdd 64943
+#define TeeConst_TeeMsg_AxisMaxMin 64944
+#define TeeConst_TeeMsg_AxisLogBase 64945
+#define TeeConst_TeeMsg_MaxPointsPerPage 64946
+#define TeeConst_TeeMsg_3dPercent 64947
+#define TeeConst_TeeMsg_CircularSeries 64948
+#define TeeConst_TeeMsg_BarWidthPercent 64949
+#define TeeConst_TeeMsg_BarOffsetPercent 64950
+#define TeeConst_TeeMsg_DefaultPercentOf 64951
+#define TeeConst_TeeMsg_DefPercentFormat 64952
+#define TeeConst_TeeMsg_DefValueFormat 64953
+#define TeeConst_TeeMsg_AxisTitle 64954
+#define TeeConst_TeeMsg_AxisLabels 64955
+#define TeeConst_TeeMsg_GalleryLine 64956
+#define TeeConst_TeeMsg_GalleryPoint 64957
+#define TeeConst_TeeMsg_GalleryArea 64958
+#define TeeConst_TeeMsg_GalleryBar 64959
+#define SynEditStrConst_SYNS_LangHTML 64960
+#define SynEditStrConst_SYNS_LangPascal 64961
+#define SynEditTextBuffer_SListIndexOutOfBounds 64962
+#define SynEditTextBuffer_SInvalidCapacity 64963
+#define TeeConst_TeeMsg_LegendTopPos 64964
+#define TeeConst_TeeMsg_LegendFirstValue 64965
+#define TeeConst_TeeMsg_LegendColorWidth 64966
+#define TeeConst_TeeMsg_SeriesSetDataSource 64967
+#define TeeConst_TeeMsg_SeriesInvDataSource 64968
+#define TeeConst_TeeMsg_FillSample 64969
+#define TeeConst_TeeMsg_Angle 64970
+#define TeeConst_TeeMsg_AxisLogDateTime 64971
+#define TeeConst_TeeMsg_AxisLogNotPositive 64972
+#define TeeConst_TeeMsg_AxisLabelSep 64973
+#define TeeConst_TeeMsg_AxisIncrementNeg 64974
+#define TeeConst_TeeMsg_AxisMinMax 64975
+#define SynEditStrConst_SYNS_AttrHexadecimal 64976
+#define SynEditStrConst_SYNS_AttrIdentifier 64977
+#define SynEditStrConst_SYNS_AttrNumber 64978
+#define SynEditStrConst_SYNS_AttrPreprocessor 64979
+#define SynEditStrConst_SYNS_AttrReservedWord 64980
+#define SynEditStrConst_SYNS_AttrSpace 64981
+#define SynEditStrConst_SYNS_AttrString 64982
+#define SynEditStrConst_SYNS_AttrSymbol 64983
+#define SynEditStrConst_SYNS_AttrText 64984
+#define SynEditStrConst_SYNS_AttrUnknownWord 64985
+#define SynEditStrConst_SYNS_AttrValue 64986
+#define SynEditStrConst_SYNS_ScrollInfoFmt 64987
+#define SynEditStrConst_SYNS_ScrollInfoFmtTop 64988
+#define SynEditStrConst_SYNS_EDuplicateShortcut 64989
+#define SynEditStrConst_SYNS_FilterPascal 64990
+#define SynEditStrConst_SYNS_FilterHTML 64991
+#define pnglang_EPNGUnexpectedEndText 64992
+#define pnglang_EPNGNoImageDataText 64993
+#define pnglang_EPNGOutMemoryText 64994
+#define pnglang_EPNGHeaderNotPresentText 64995
+#define pnglang_EInvalidNewSize 64996
+#define AntJvSpin_RsEOutOfRangeFloat 64997
+#define IdResourceStringsUriUtils_RSUTF16IndexOutOfRange 64998
+#define IdResourceStringsUriUtils_RSUTF16InvalidHighSurrogate 64999
+#define IdResourceStringsUriUtils_RSUTF16InvalidLowSurrogate 65000
+#define IdResourceStringsUriUtils_RSUTF16MissingLowSurrogate 65001
+#define AntJvScrollText_RC_TestText 65002
+#define SynEditStrConst_SYNS_AttrAssembler 65003
+#define SynEditStrConst_SYNS_AttrCharacter 65004
+#define SynEditStrConst_SYNS_AttrComment 65005
+#define SynEditStrConst_SYNS_AttrEscapeAmpersand 65006
+#define SynEditStrConst_SYNS_AttrFloat 65007
+#define TBXConsts_STBXUnknownTheme 65008
+#define TBXConsts_STBXCannotReleaseTheme 65009
+#define TBXConsts_STBXAutoEmptyItemCaption 65010
+#define pnglang_EPngInvalidCRCText 65011
+#define pnglang_EPNGInvalidIHDRText 65012
+#define pnglang_EPNGMissingMultipleIDATText 65013
+#define pnglang_EPNGZLIBErrorText 65014
+#define pnglang_EPNGInvalidPaletteText 65015
+#define pnglang_EPNGInvalidFileHeaderText 65016
+#define pnglang_EPNGIHDRNotFirstText 65017
+#define pnglang_EPNGSizeExceedsText 65018
+#define pnglang_EPNGUnknownPalEntryText 65019
+#define pnglang_EPNGUnknownCriticalChunkText 65020
+#define pnglang_EPNGUnknownCompressionText 65021
+#define pnglang_EPNGUnknownInterlaceText 65022
+#define pnglang_EPNGCannotAssignChunkText 65023
 #define IdResourceStringsProtocols_RSSSLLoadingKeyError 65024
 #define IdResourceStringsProtocols_RSSSLLoadingDHParamsError 65025
 #define IdResourceStringsProtocols_RSSSLGetMethodError 65026
@@ -781,10 +780,8 @@
 #define SysConst_SDiskFull 65535
 STRINGTABLE
 BEGIN
-	DBConsts_SInvalidFormatType,	"Invalid format type for BCD"
 	DBConsts_SCouldNotParseTimeStamp,	"Could not parse SQL TimeStamp string"
 	DBConsts_SInvalidSqlTimeStamp,	"Invalid SQL date/time values"
-	DBConsts_SDataSetMissing,	"Field '%s' has no dataset"
 	DBConsts_SCircularDataLink,	"Circular datalinks are not allowed"
 	DBConsts_SLookupInfoError,	"Lookup information for field '%s' is incomplete"
 	DBConsts_SDataSetOpen,	"Cannot perform this operation on an open dataset"
@@ -800,7 +797,7 @@ BEGIN
 	DBConsts_SRecordNotFound,	"Record not found"
 	DBConsts_SBcdOverflow,	"BCD overflow"
 	DBConsts_SInvalidBcdValue,	"%s is not a valid BCD value"
-	DBConsts_SUnknownFieldType,	"Field '%s' is of an unknown type"
+	DBConsts_SInvalidFormatType,	"Invalid format type for BCD"
 	DBConsts_SFieldNameMissing,	"Field name missing"
 	DBConsts_SDuplicateFieldName,	"Duplicate field name '%s'"
 	DBConsts_SFieldNotFound,	"Field '%s' not found"
@@ -816,7 +813,7 @@ BEGIN
 	DBConsts_SInvalidVarByteArray,	"Invalid variant type or size for field '%s'"
 	DBConsts_SFieldOutOfRange,	"Value of field '%s' is out of range"
 	DBConsts_SFieldRequired,	"Field '%s' must have a value"
-	IdResourceStringsSSPI_RSHTTPSSPINoRenegotiation,	"The recipient rejected the renegotiation request."
+	DBConsts_SDataSetMissing,	"Field '%s' has no dataset"
 	IdResourceStringsSSPI_RSHTTPSSPINoContext,	"The required security context does not exist."
 	IdResourceStringsSSPI_RSHTTPSSPIPKU2UCertFailure,	"The PKU2U protocol encountered an error while attempting to utilize the associated certificates."
 	IdResourceStringsSSPI_RSHTTPSSPIMutualAuthFailed,	"The identity of the server computer could not be verified."
@@ -832,7 +829,7 @@ BEGIN
 	IdZLibConst_sZLibError,	"ZLib Error (%d)"
 	DBConsts_SInvalidFieldSize,	"Invalid field size"
 	DBConsts_SInvalidFieldKind,	"Invalid FieldKind"
-	IdResourceStringsSSPI_RSHTTPSSPIDowngradeDetected,	"The system detected a possible attempt to compromise security. Please ensure that you can contact the server that authenticated you."
+	DBConsts_SUnknownFieldType,	"Field '%s' is of an unknown type"
 	IdResourceStringsSSPI_RSHTTPSSPISmartcardCertRevoked,	"The smartcard certificate used for authentication has been revoked. Please contact your system administrator. There may be additional information in the event log."
 	IdResourceStringsSSPI_RSHTTPSSPIIssuingCAUntrusted,	"An untrusted certificate authority was detected While processing the smartcard certificate used for authentication. Please contact your system administrator."
 	IdResourceStringsSSPI_RSHTTPSSPIRevocationOffline,	"The revocation status of the smartcard certificate used for authentication could not be determined. Please contact your system administrator."
@@ -848,7 +845,7 @@ BEGIN
 	IdResourceStringsSSPI_RSHTTPSSPIInvalidParameter,	"One or more of the parameters passed to the function was invalid."
 	IdResourceStringsSSPI_RSHTTPSSPIDeligationPolicy,	"Client policy does not allow credential delegation to target server."
 	IdResourceStringsSSPI_RSHTTPSSPIPolicyNTLMOnly,	"Client policy does not allow credential delegation to target server with NLTM only authentication."
-	IdResourceStringsSSPI_RSHTTPSSPIMustBeKDC,	"The local machine must be a Kerberos KDC (domain controller) and it is not."
+	IdResourceStringsSSPI_RSHTTPSSPINoRenegotiation,	"The recipient rejected the renegotiation request."
 	IdResourceStringsSSPI_RSHTTPSSPIStrongCryptoNotSupported,	"The other end of the security negotiation is requires strong crypto but it is not supported on the local machine."
 	IdResourceStringsSSPI_RSHTTPSSPIKDCReplyTooManyPrincipals,	"The KDC reply contained more than one principal name."
 	IdResourceStringsSSPI_RSHTTPSSPINoPAData,	"Expected to find PA data for a hint of what etype to use, but it was not found."
@@ -864,7 +861,7 @@ BEGIN
 	IdResourceStringsSSPI_RSHTTPSSPIMultipleAccounts,	"The received certificate was mapped to multiple accounts."
 	IdResourceStringsSSPI_RSHTTPSSPINoKerbKey,	"SEC_E_NO_KERB_KEY"
 	IdResourceStringsSSPI_RSHTTPSSPICertWrongUsage,	"The certificate is not valid for the requested usage."
-	IdResourceStringsSSPI_RSHTTPSSPINoLSACode,	"There is no LSA mode context associated with this context."
+	IdResourceStringsSSPI_RSHTTPSSPIDowngradeDetected,	"The system detected a possible attempt to compromise security. Please ensure that you can contact the server that authenticated you."
 	IdResourceStringsSSPI_RSHTTPSSPITimeScew,	"The clocks on the client and server machines are skewed."
 	IdResourceStringsSSPI_RSHTTPSSPIUntrustedRoot,	"The certificate chain was issued by an untrusted authority."
 	IdResourceStringsSSPI_RSHTTPSSPIIllegalMessage,	"The message received was unexpected or badly formatted."
@@ -880,7 +877,7 @@ BEGIN
 	IdResourceStringsSSPI_RSHTTPSSPIWrongCredHandle,	"The supplied credential handle does not match the credential associated with the security context."
 	IdResourceStringsSSPI_RSHTTPSSPICryptoSysInvalid,	"The crypto system or checksum function is invalid because a required function is unavailable."
 	IdResourceStringsSSPI_RSHTTPSSPIMaxTicketRef,	"The number of maximum ticket referrals has been exceeded."
-	IdResourceStringsSSPI_RSHTTPSSPINoCredentials,	"No credentials are available in the security package"
+	IdResourceStringsSSPI_RSHTTPSSPIMustBeKDC,	"The local machine must be a Kerberos KDC (domain controller) and it is not."
 	IdResourceStringsSSPI_RSHTTPSSPIMessageAltered,	"The message or signature supplied for verification has been altered"
 	IdResourceStringsSSPI_RSHTTPSSPIOutOfSequence,	"The message supplied for verification is out of sequence"
 	IdResourceStringsSSPI_RSHTTPSSPINoAuthAuthority,	"No authority could be contacted for authentication."
@@ -896,7 +893,7 @@ BEGIN
 	IdResourceStringsSSPI_RSHTTPSSPIIncompleteCredentialsInit,	"The credentials supplied were not complete, and could not be verified. Additional information can be returned from the context."
 	IdResourceStringsSSPI_RSHTTPSSPIRengotiate,	"The context data must be renegotiated with the peer."
 	IdResourceStringsSSPI_RSHTTPSSPIWrongPrincipal,	"The target principal name is incorrect."
-	IdResourceStringsOpenSSL_RSOSSLHandshakeDone,	"Handshake Done"
+	IdResourceStringsSSPI_RSHTTPSSPINoLSACode,	"There is no LSA mode context associated with this context."
 	IdResourceStringsSSPI_RSHTTPSSPISuccess,	"Successfull API call"
 	IdResourceStringsSSPI_RSHTTPSSPINotEnoughMem,	"Not enough memory is available to complete this request"
 	IdResourceStringsSSPI_RSHTTPSSPIInvalidHandle,	"The handle specified is invalid"
@@ -912,7 +909,7 @@ BEGIN
 	IdResourceStringsSSPI_RSHTTPSSPINoImpersonation,	"The security context does not allow impersonation of the client"
 	IdResourceStringsSSPI_RSHTTPSSPILoginDenied,	"The logon attempt failed"
 	IdResourceStringsSSPI_RSHTTPSSPIUnknownCredentials,	"The credentials supplied to the package were not recognized"
-	IdResourceStringsOpenSSL_RSOSSFailedToLoad,	"Failed to load %s."
+	IdResourceStringsSSPI_RSHTTPSSPINoCredentials,	"No credentials are available in the security package"
 	IdResourceStringsOpenSSL_RSOSSLModeNotSet,	"Mode has not been set."
 	IdResourceStringsOpenSSL_RSOSSLCouldNotLoadSSLLibrary,	"Could not load SSL library."
 	IdResourceStringsOpenSSL_RSOSSLStatusString,	"SSL status: \"%s\""
@@ -928,7 +925,7 @@ BEGIN
 	IdResourceStringsOpenSSL_RSOSSLConnectFailed,	"Connect Failed"
 	IdResourceStringsOpenSSL_RSOSSLConnectExit,	"Connect Exit"
 	IdResourceStringsOpenSSL_RSOSSLHandshakeStart,	"Handshake Start"
-	TeeConst_TeeMsg_FunctionAdd,	"Add"
+	IdResourceStringsOpenSSL_RSOSSLHandshakeDone,	"Handshake Done"
 	TeeConst_TeeMsg_FunctionSubtract,	"Subtract"
 	TeeConst_TeeMsg_FunctionMultiply,	"Multiply"
 	TeeConst_TeeMsg_FunctionDivide,	"Divide"
@@ -944,7 +941,7 @@ BEGIN
 	TeeConst_TeeMsg_ValuesPie,	"Pie"
 	TeeConst_TeeMsg_ValuesBar,	"Bar"
 	TeeConst_TeeMsg_ValuesAngle,	"Angle"
-	TeeConst_TeeMsg_GalleryBar,	"Bar"
+	IdResourceStringsOpenSSL_RSOSSFailedToLoad,	"Failed to load %s."
 	TeeConst_TeeMsg_GalleryHorizBar,	"Horiz. Bar"
 	TeeConst_TeeMsg_GalleryPie,	"Pie"
 	TeeConst_TeeMsg_GalleryFastLine,	"Fast Line"
@@ -960,7 +957,7 @@ BEGIN
 	TeeConst_TeeMsg_GalleryStandard,	"Standard"
 	TeeConst_TeeMsg_GalleryFunctions,	"Functions"
 	TeeConst_TeeMsg_DefaultFontSize,	"8"
-	TeeConst_TeeMsg_AxisMinMax,	"Axis Minimum Value must be <= Maximum"
+	TeeConst_TeeMsg_FunctionAdd,	"Add"
 	TeeConst_TeeMsg_AxisMaxMin,	"Axis Maximum Value must be >= Minimum"
 	TeeConst_TeeMsg_AxisLogBase,	"Axis Logarithmic Base should be >= 2"
 	TeeConst_TeeMsg_MaxPointsPerPage,	"MaxPointsPerPage must be >= 0"
@@ -976,7 +973,7 @@ BEGIN
 	TeeConst_TeeMsg_GalleryLine,	"Line"
 	TeeConst_TeeMsg_GalleryPoint,	"Point"
 	TeeConst_TeeMsg_GalleryArea,	"Area"
-	SynEditStrConst_SYNS_FilterHTML,	"HTML Documents (*.htm;*.html)|*.htm;*.html"
+	TeeConst_TeeMsg_GalleryBar,	"Bar"
 	SynEditStrConst_SYNS_LangHTML,	"HTML"
 	SynEditStrConst_SYNS_LangPascal,	"Object Pascal"
 	SynEditTextBuffer_SListIndexOutOfBounds,	"Invalid stringlist index %d"
@@ -992,7 +989,7 @@ BEGIN
 	TeeConst_TeeMsg_AxisLogNotPositive,	"Logarithmic Axis Min and Max values should be >= 0"
 	TeeConst_TeeMsg_AxisLabelSep,	"Labels Separation % must be greater than 0"
 	TeeConst_TeeMsg_AxisIncrementNeg,	"Axis increment must be >= 0"
-	SynEditStrConst_SYNS_AttrFloat,	"Float"
+	TeeConst_TeeMsg_AxisMinMax,	"Axis Minimum Value must be <= Maximum"
 	SynEditStrConst_SYNS_AttrHexadecimal,	"Hexadecimal"
 	SynEditStrConst_SYNS_AttrIdentifier,	"Identifier"
 	SynEditStrConst_SYNS_AttrNumber,	"Number"
@@ -1008,7 +1005,7 @@ BEGIN
 	SynEditStrConst_SYNS_ScrollInfoFmtTop,	"Top Line: %d"
 	SynEditStrConst_SYNS_EDuplicateShortcut,	"Shortcut already exists"
 	SynEditStrConst_SYNS_FilterPascal,	"Pascal Files (*.pas;*.pp;*.dpr;*.dpk;*.inc)|*.pas;*.pp;*.dpr;*.dpk;*.inc"
-	pnglang_EPNGCannotAssignChunkText,	"The chunks must be compatible to be assigned."
+	SynEditStrConst_SYNS_FilterHTML,	"HTML Documents (*.htm;*.html)|*.htm;*.html"
 	pnglang_EPNGUnexpectedEndText,	"This \"Portable Network Graphics\" image is invalid because the decoder found an unexpected end of the file."
 	pnglang_EPNGNoImageDataText,	"This \"Portable Network Graphics\" image contains no data."
 	pnglang_EPNGOutMemoryText,	"Some operation could not be performed because the system is out of resources. Close some windows and try again."
@@ -1024,7 +1021,7 @@ BEGIN
 	SynEditStrConst_SYNS_AttrCharacter,	"Character"
 	SynEditStrConst_SYNS_AttrComment,	"Comment"
 	SynEditStrConst_SYNS_AttrEscapeAmpersand,	"Escape Ampersand"
-	TBXConsts_STBXCannotUnregisterUnknownTheme,	"Cannot unregister unknown theme %s"
+	SynEditStrConst_SYNS_AttrFloat,	"Float"
 	TBXConsts_STBXUnknownTheme,	"Unknown theme %s"
 	TBXConsts_STBXCannotReleaseTheme,	"Cannot release theme %s"
 	TBXConsts_STBXAutoEmptyItemCaption,	"(Empty)"
@@ -1040,6 +1037,7 @@ BEGIN
 	pnglang_EPNGUnknownCriticalChunkText,	"This \"Portable Network Graphics\" image contains an unknown critical part which could not be decoded."
 	pnglang_EPNGUnknownCompressionText,	"This \"Portable Network Graphics\" image is encoded with an unknown compression scheme which could not be decoded."
 	pnglang_EPNGUnknownInterlaceText,	"This \"Portable Network Graphics\" image uses an unknown interlace scheme which could not be decoded."
+	pnglang_EPNGCannotAssignChunkText,	"The chunks must be compatible to be assigned."
 	IdResourceStringsProtocols_RSSSLLoadingKeyError,	"Could not load key, check password."
 	IdResourceStringsProtocols_RSSSLLoadingDHParamsError,	"Could not load DH Parameters."
 	IdResourceStringsProtocols_RSSSLGetMethodError,	"Error getting SSL method."

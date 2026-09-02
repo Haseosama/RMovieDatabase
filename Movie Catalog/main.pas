@@ -39,7 +39,7 @@ uses
   HTMLSubs, HtmlView, MetaFilePrinter, PrintStatusForm, PreviewForm,
 
   JPEG, PNGImage, AntJvGIF, rkIntegerList, rkSmartView, framemoviecustom,
-  framemovieextras, TBXDkPanels, AppEvnts;
+  framemovieextras, TBXDkPanels, AppEvnts, ActiveX, ComObj;
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
@@ -10042,6 +10042,54 @@ end;
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
 
+{ Last-resort, format-agnostic image loader: wraps Windows' own picture
+  loader (used by IE/Explorer/GDI+ internally), which is far more tolerant
+  of unusual image variants (ICC profiles, odd PNG color types, progressive
+  JPEGs...) than the app's bundled ~2005-era PngDelphi/TJPEGImage/TGIFImage
+  decoders. Used only as a fallback once those have already failed. }
+function LoadBitmapViaOle(Stream: TStream): TBitmap;
+var
+  OleStream: IStream;
+  Pic: IPicture;
+  PicW, PicH: Longint;
+  W, H: Integer;
+  DC: HDC;
+  R: TRect;
+begin
+  Result := nil;
+  if (Stream = nil) or (Stream.Size <= 0) then
+    Exit;
+  try
+    Stream.Position := 0;
+    OleStream := TStreamAdapter.Create(Stream, soReference);
+    if OleLoadPicture(OleStream, Stream.Size, False, IPicture, Pic) <> S_OK then
+      Exit;
+    if Pic = nil then
+      Exit;
+    if (Pic.get_Width(PicW) <> S_OK) or (Pic.get_Height(PicH) <> S_OK) then
+      Exit;
+
+    DC := GetDC(0);
+    try
+      W := MulDiv(PicW, GetDeviceCaps(DC, LOGPIXELSX), 2540);
+      H := MulDiv(PicH, GetDeviceCaps(DC, LOGPIXELSY), 2540);
+    finally
+      ReleaseDC(0, DC);
+    end;
+    if (W <= 0) or (H <= 0) then
+      Exit;
+
+    Result := TBitmap.Create;
+    Result.PixelFormat := pf24Bit;
+    Result.Width := W;
+    Result.Height := H;
+    R := Rect(0, 0, W, H);
+    Pic.Render(Result.Canvas.Handle, 0, 0, W, H, 0, PicH, PicW, -PicH, R);
+  except
+    FreeAndNil(Result);
+  end;
+end;
+
 procedure TMainWindow.ThumbsGetThumbnail(Sender: TObject; Picture: TMoviePicture);
 var
   ThumbBitmap, bmp: TBitmap;
@@ -10234,6 +10282,66 @@ begin
       end;
       ThumbBitmap.Canvas.UnLock;
       ThumbBitmap.Free;
+    end;
+  end;
+
+  if (Picture._thumb = nil) and (Picture._thumbError <> 0) then
+  begin
+    { The format-specific decoder above failed (unrecognized extension,
+      corrupt/unusual variant...). Try again via Windows' own, much more
+      tolerant picture loader before settling for an error thumbnail - see
+      LoadBitmapViaOle above. }
+    if Picture.PicStream <> nil then
+      bmp := LoadBitmapViaOle(Picture.PicStream)
+    else if (Path <> '') and FileExists(Path) then
+    begin
+      MS := TMemoryStream.Create;
+      try
+        MS.LoadFromFile(Path);
+        bmp := LoadBitmapViaOle(MS);
+      finally
+        FreeAndNil(MS);
+      end;
+    end
+    else
+      bmp := nil;
+
+    if bmp <> nil then
+    begin
+      try
+        ThumbBitmap := TBitmap.Create;
+        try
+          ThumbSize := CalcImageSize(bmp.Width, bmp.Height, ThumbSizeW, ThumbSizeH);
+          newW := ThumbSize.X;
+          newH := ThumbSize.Y;
+          if newW <= 0 then
+            newW := 1;
+          if newH <= 0 then
+            newH := 1;
+          ThumbBitmap.PixelFormat := pf24Bit;
+          ThumbBitmap.Width := newW;
+          ThumbBitmap.Height := newH;
+          ThumbBitmap.Canvas.StretchDraw(Rect(0, 0, newW, newH), bmp);
+
+          MS := TMemoryStream.Create;
+          try
+            ThumbJPEG.Assign(ThumbBitmap);
+            ThumbJPEG.Compress;
+            ThumbJPEG.SaveToStream(MS);
+            Picture._thumb := MS;
+            Picture._thumbWidth := ThumbBitmap.Width;
+            Picture._thumbHeight := ThumbBitmap.Height;
+            Picture._thumbError := 0;
+          except
+            MS.Free;
+          end;
+        finally
+          FreeAndNil(ThumbBitmap);
+        end;
+      except
+        // Fallback also failed: keep the original _thumbError as-is.
+      end;
+      FreeAndNil(bmp);
     end;
   end;
 end;
