@@ -7,7 +7,7 @@ uses
   Dialogs, Forms, StdCtrls, ExtCtrls, Buttons, ComCtrls, ShellApi,
 
   AntJvScrollText,
-  AntStringList, AntJvLinkLabel,
+  AntStringList,
   AntCorelButton, AntAutoHintLabel,
 
   base;
@@ -25,14 +25,11 @@ type
     PanelScroll: TPanel;
     Scroll: TAntJvScrollText;
     Messages: TAntStringList;
-    LLinks: TAntJvLinkLabel;
-    AntJvLinkLabel1: TAntJvLinkLabel;
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
     procedure btn1Click(Sender: TObject);
     procedure btn2Click(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
-    procedure LLinksLinkClick(Sender: TObject; LinkNumber: Integer; LinkText: String);
   protected
   public
     procedure ShowVersions;
@@ -101,15 +98,6 @@ procedure TAboutWin.FormShow(Sender: TObject);
 begin
   inherited;
   Btn3.SetFocus;
-end;
-
-{-------------------------------------------------------------------------------
--------------------------------------------------------------------------------}
-
-procedure TAboutWin.LLinksLinkClick(Sender: TObject; LinkNumber: Integer; LinkText: String);
-begin
-  // Each label now only has its "Site" link (email links were removed).
-  LaunchProg('http://' + LinkText);
 end;
 
 {-------------------------------------------------------------------------------
