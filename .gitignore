@@ -19,3 +19,8 @@ Movie Catalog/dev/Toolbars/
 Movie Catalog/dev/default.xml
 Movie Catalog/dev/Codecs.ini
 Movie Catalog/dev/FRUSER.*
+
+# Downloaded icon SVGs (re-fetched by icon_mapping.py/svg_icon_render.py on
+# demand) and Python bytecode cache - not source.
+svg_cache/
+__pycache__/
