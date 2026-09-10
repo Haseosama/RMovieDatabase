@@ -1077,31 +1077,123 @@ end;
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
 
+// Minimal WideString-native path splitting - SysUtils' ExtractFilePath/
+// ExtractFileName/etc. take a plain (ANSI) string, so calling them with a
+// WideString argument would narrow-convert it at the call boundary and
+// mangle the very characters this whole file is about preserving.
+function WExtractFilePath(const S: WideString): WideString;
+var
+  i: Integer;
+begin
+  Result := '';
+  for i := Length(S) downto 1 do
+    if (S[i] = '\') or (S[i] = '/') or (S[i] = ':') then
+    begin
+      Result := Copy(S, 1, i);
+      Exit;
+    end;
+end;
+
+function WExtractFileName(const S: WideString): WideString;
+begin
+  Result := Copy(S, Length(WExtractFilePath(S)) + 1, MaxInt);
+end;
+
+function WExtractFileExt(const S: WideString): WideString;
+var
+  Name: WideString;
+  i: Integer;
+begin
+  Result := '';
+  Name := WExtractFileName(S);
+  for i := Length(Name) downto 1 do
+    if Name[i] = '.' then
+    begin
+      Result := Copy(Name, i, MaxInt);
+      Exit;
+    end;
+end;
+
+// Replaces every character that can't round-trip through the current ANSI
+// codepage with '_'. Used to build a filename that's guaranteed safe to
+// narrow to AnsiString, since this app's whole pipeline is ANSI-string
+// based.
+function MakeAnsiSafeFileName(const WideName: WideString): WideString;
+var
+  i: Integer;
+begin
+  Result := WideName;
+  for i := 1 to Length(WideName) do
+    if WideString(AnsiString(WideName[i])) <> WideName[i] then
+      Result[i] := '_';
+end;
+
+// Cheap, non-cryptographic hash (FNV-1a) so the same original path always
+// maps to the same fallback name - lets a re-import find and reuse the
+// link it created last time instead of piling up duplicates.
+function SimpleWideHash(const S: WideString): Cardinal;
+var
+  i: Integer;
+begin
+  Result := 2166136261;
+  for i := 1 to Length(S) do
+  begin
+    Result := Result xor Cardinal(Ord(S[i]));
+    Result := Result * 16777619;
+  end;
+end;
+
 // This app's strings are plain (ANSI, codepage-dependent) throughout, since
 // it predates Delphi's native Unicode strings - so a filename containing a
 // character outside the current ANSI codepage (e.g. U+2044 FRACTION SLASH,
 // used in place of "/" in titles like ".hack//SIGN") gets mangled beyond
 // recovery the moment Windows hands it to any ANSI file API (this happens
-// at the OS/VCL boundary itself, before this app's own code runs). The 8.3
-// short name Windows keeps for every file is always plain ASCII and safe to
-// carry through the rest of this ANSI pipeline - so use it, but only for
-// names that actually need it (keeps normal filenames looking normal), and
-// fall back to the unmodified name if short names are unavailable (e.g.
-// disabled on that volume, or an exFAT drive, which doesn't support them).
+// at the OS/VCL boundary itself, before this app's own code runs).
+//
+// Two fallbacks, tried in order:
+// 1. The file's 8.3 short name (always plain ASCII) - free, but only
+//    available when the volume has short-name generation enabled, which
+//    on modern Windows is commonly OFF by default for non-system drives
+//    (and exFAT doesn't support short names at all).
+// 2. An ASCII-safe hardlink created right next to the original file, on
+//    the same volume (hardlinks can't cross volumes, but NTFS - the only
+//    filesystem that supports them - never needs to here). It's a second
+//    name for the exact same file content: nothing about the original
+//    file changes, and deleting the link later doesn't touch the original.
+// Both are skipped for names that already round-trip through ANSI as-is.
 function ShortAnsiPathFromWide(const WidePath: WideString): string;
+const
+  InvalidAttrs = DWORD($FFFFFFFF);
 var
   Buf: array[0..MAX_PATH] of WideChar;
   Len: DWORD;
+  Dir, Ext, NameNoExt, LinkPath: WideString;
 begin
   Result := WidePath;
   if WideString(AnsiString(WidePath)) = WidePath then
     Exit; // round-trips through the current ANSI codepage as-is - nothing to do
+
   FillChar(Buf, SizeOf(Buf), 0);
   Len := GetShortPathNameW(PWideChar(WidePath), Buf, MAX_PATH);
   if (Len > 0) and (WideString(AnsiString(WideString(Buf))) = WideString(Buf)) then
+  begin
     Result := Buf;
-  // else: leave Result as the original WidePath, same as the previous
-  // (broken) behavior - no worse than before, just not fixed on that volume.
+    Exit;
+  end;
+
+  Dir := WExtractFilePath(WidePath);
+  Ext := WExtractFileExt(WidePath);
+  NameNoExt := WExtractFileName(WidePath);
+  NameNoExt := Copy(NameNoExt, 1, Length(NameNoExt) - Length(Ext));
+  LinkPath := Dir + MakeAnsiSafeFileName(NameNoExt) + '_' +
+    WideString(IntToHex(SimpleWideHash(WidePath), 8)) + MakeAnsiSafeFileName(Ext);
+
+  if GetFileAttributesW(PWideChar(LinkPath)) = InvalidAttrs then
+    if not CreateHardLinkW(PWideChar(LinkPath), PWideChar(WidePath), nil) then
+      Exit; // couldn't create it (read-only folder, no permission, not NTFS...)
+             // - leave Result as the original WidePath, same (broken) result
+             // as before, no worse than the status quo.
+  Result := string(AnsiString(LinkPath)); // built entirely from ASCII pieces
 end;
 
 function SelectFilesUnicodeSafe(OwnerWnd: HWND; const Filter, InitialDir, Title: string;
