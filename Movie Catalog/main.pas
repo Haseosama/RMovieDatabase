@@ -4621,41 +4621,39 @@ end;
 procedure TMainWindow.ActionMovieImportFilesExecute(Sender: TObject);
 var
   s: string;
+  FileNames: TStringList;
 begin
   //StopThumbThread; // Done in DragDropFilesDrop
-  with TOpenDialog.Create(Self) do
-    try
-      InitialDir := Settings.rOptions.rFolders[fuGetFromFiles].Value;
-      if InitialDir <> '' then
-        ClearLastVisitedMRU(Application.ExeName);
-      FileName := '';
-      Title := Messages.Strings[msgSelectFilesInfo];
-      Options := DialogOpenOptions + [ofAllowMultiSelect];
-      s := Trim(Settings.rOptions.rMovieInformation.ImportExt);
-      if (s <> '') then
-      begin
-        s := StringReplace(s, '  ', ' ', [rfReplaceAll]);
-        s := StringReplace(s, '  ', ' ', [rfReplaceAll]);
-        s := '*' + StringReplace(s, ' ', ';*', [rfReplaceAll]);
-      end else
-      begin
-        //for i := Low(extVideo) to High(extVideo) do
-        //begin
-        //  if s <> '' then
-        //    s := s + ';';
-        //  s := Format('%s*%s', [s, extVideo[i]]);
-        //end;
-        s := '*.novideoext';
-      end;
+  // Uses SelectFilesUnicodeSafe (functions_files.pas) instead of a plain
+  // TOpenDialog: TOpenDialog is backed by the ANSI common-dialog API, which
+  // silently mangles any selected filename containing a character outside
+  // the current ANSI codepage (e.g. ".hack//SIGN"-style names using the
+  // U+2044 fraction-slash lookalike for "/"), causing the import to
+  // silently fail for that file. The Unicode-safe helper falls back to the
+  // file's 8.3 short name (always plain ASCII) only for names that actually
+  // need it.
+  if Settings.rOptions.rFolders[fuGetFromFiles].Value <> '' then
+    ClearLastVisitedMRU(Application.ExeName);
+  s := Trim(Settings.rOptions.rMovieInformation.ImportExt);
+  if (s <> '') then
+  begin
+    s := StringReplace(s, '  ', ' ', [rfReplaceAll]);
+    s := StringReplace(s, '  ', ' ', [rfReplaceAll]);
+    s := '*' + StringReplace(s, ' ', ';*', [rfReplaceAll]);
+  end else
+    s := '*.novideoext';
 
-      Filter := Format(DialogGetInfoFilter, [s]);
-      if Execute then
-      begin
-        Settings.rOptions.rFolders[fuGetFromFiles].Value := ExtractFilePath(FileName);
-        DragDropFilesDrop(sender, point(0, 0), TStringList(Files));
-      end;
+  FileNames := TStringList.Create;
+  try
+    if SelectFilesUnicodeSafe(Handle, Format(DialogGetInfoFilter, [s]),
+      Settings.rOptions.rFolders[fuGetFromFiles].Value, Messages.Strings[msgSelectFilesInfo],
+      True, FileNames) and (FileNames.Count > 0) then
+    begin
+      Settings.rOptions.rFolders[fuGetFromFiles].Value := ExtractFilePath(FileNames[0]);
+      DragDropFilesDrop(Sender, Point(0, 0), FileNames);
+    end;
   finally
-    Free;
+    FileNames.Free;
   end;
   //ThumbsViewerStart; // Done in DragDropFilesDrop
 end;

@@ -5,7 +5,7 @@ unit functions_files;
 interface
 
 uses
-  Classes, Windows, SysUtils, Graphics, DateUtils, 
+  Classes, Windows, SysUtils, Graphics, DateUtils, CommDlg,
   {$IFDEF ANTUNICODE}
   TntSysUtils,
   {$ENDIF}
@@ -83,6 +83,9 @@ function GetRealPictureExt(AStream: TStream; const IfPNG, IfJPG, IfGIF, IfBMP, C
 function IsSameFileSize(const File1, File2: TFileName): Boolean;
 function IsSameFileAttr(const File1, File2: TFileName; const Allow1hDiff: Boolean = False; const Epsilon: Extended = OneSecond): Boolean;
 function IsSameFileDate(const File1, File2: TFileName; const Allow1hDiff: Boolean = False; const Epsilon: Extended = OneSecond): Boolean;
+function ShortAnsiPathFromWide(const WidePath: WideString): string;
+function SelectFilesUnicodeSafe(OwnerWnd: HWND; const Filter, InitialDir, Title: string;
+  AllowMultiSelect: Boolean; FileNames: TStrings): Boolean;
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
@@ -1073,6 +1076,82 @@ end;
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
+
+// This app's strings are plain (ANSI, codepage-dependent) throughout, since
+// it predates Delphi's native Unicode strings - so a filename containing a
+// character outside the current ANSI codepage (e.g. U+2044 FRACTION SLASH,
+// used in place of "/" in titles like ".hack//SIGN") gets mangled beyond
+// recovery the moment Windows hands it to any ANSI file API (this happens
+// at the OS/VCL boundary itself, before this app's own code runs). The 8.3
+// short name Windows keeps for every file is always plain ASCII and safe to
+// carry through the rest of this ANSI pipeline - so use it, but only for
+// names that actually need it (keeps normal filenames looking normal), and
+// fall back to the unmodified name if short names are unavailable (e.g.
+// disabled on that volume, or an exFAT drive, which doesn't support them).
+function ShortAnsiPathFromWide(const WidePath: WideString): string;
+var
+  Buf: array[0..MAX_PATH] of WideChar;
+  Len: DWORD;
+begin
+  Result := WidePath;
+  if WideString(AnsiString(WidePath)) = WidePath then
+    Exit; // round-trips through the current ANSI codepage as-is - nothing to do
+  FillChar(Buf, SizeOf(Buf), 0);
+  Len := GetShortPathNameW(PWideChar(WidePath), Buf, MAX_PATH);
+  if (Len > 0) and (WideString(AnsiString(WideString(Buf))) = WideString(Buf)) then
+    Result := Buf;
+  // else: leave Result as the original WidePath, same as the previous
+  // (broken) behavior - no worse than before, just not fixed on that volume.
+end;
+
+function SelectFilesUnicodeSafe(OwnerWnd: HWND; const Filter, InitialDir, Title: string;
+  AllowMultiSelect: Boolean; FileNames: TStrings): Boolean;
+var
+  ofn: TOpenFilenameW;
+  Buf: array[0..65535] of WideChar;
+  WFilter, WInitialDir, WTitle, DirPart, FilePart: WideString;
+  P: PWideChar;
+begin
+  FillChar(Buf, SizeOf(Buf), 0);
+  WFilter := WideString(StringReplace(Filter, '|', #0, [rfReplaceAll])) + WideChar(#0);
+  WInitialDir := InitialDir;
+  WTitle := Title;
+
+  FillChar(ofn, SizeOf(ofn), 0);
+  ofn.lStructSize := SizeOf(ofn);
+  ofn.hWndOwner := OwnerWnd;
+  ofn.lpstrFilter := PWideChar(WFilter);
+  ofn.lpstrFile := @Buf[0];
+  ofn.nMaxFile := Length(Buf);
+  ofn.lpstrInitialDir := PWideChar(WInitialDir);
+  ofn.lpstrTitle := PWideChar(WTitle);
+  ofn.Flags := OFN_EXPLORER or OFN_FILEMUSTEXIST or OFN_PATHMUSTEXIST or OFN_HIDEREADONLY or OFN_ENABLESIZING;
+  if AllowMultiSelect then
+    ofn.Flags := ofn.Flags or OFN_ALLOWMULTISELECT;
+
+  Result := GetOpenFileNameW(ofn);
+  if not Result then
+    Exit;
+
+  FileNames.Clear;
+  P := @Buf[0];
+  DirPart := PWideChar(P);
+  Inc(P, Length(DirPart) + 1);
+  if P^ = #0 then
+    // Single file: the buffer holds the full path directly.
+    FileNames.Add(ShortAnsiPathFromWide(DirPart))
+  else
+  begin
+    if (Length(DirPart) = 0) or (DirPart[Length(DirPart)] <> '\') then
+      DirPart := DirPart + '\';
+    while P^ <> #0 do
+    begin
+      FilePart := PWideChar(P);
+      FileNames.Add(ShortAnsiPathFromWide(DirPart + FilePart));
+      Inc(P, Length(FilePart) + 1);
+    end;
+  end;
+end;
 
 initialization
   Randomize;
