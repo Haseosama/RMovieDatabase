@@ -62,7 +62,7 @@ function ExtractAVIInfos(const AVIFileName: string; out ResX, ResY, Length: Inte
 implementation
 
 uses
-  Sysutils, Dialogs, ShellAPI, classes;
+  Sysutils, Dialogs, ShellAPI, classes, functions_files;
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
@@ -117,7 +117,10 @@ begin
   AudioBitrate := 0;
   VideoFile := nil;
   VideoSize := 0;
-  FileHandle := CreateFile(PChar(AVIFileName), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  // CreateFileW (not the plain ANSI CreateFile) so a path stored as UTF-8
+  // (see functions_files.pas' WidenStoredPath) opens the real file instead
+  // of a mangled one; WidenStoredPath returns unchanged legacy paths as-is.
+  FileHandle := CreateFileW(PWideChar(WidenStoredPath(AVIFileName)), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
   if FileHandle = INVALID_HANDLE_VALUE then
     Exit;
   try

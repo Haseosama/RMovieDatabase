@@ -29,17 +29,18 @@ procedure CopyAllFiles(const strSourceMask: string; const strDestFolder: string)
 function CopyWithoutOverwrite(const strSourceFile, strDestPath: string): string;
 procedure LaunchHelp(const Sender: TControl); overload;
 procedure LaunchHelp(const HelpContext: Integer); overload;
-{$IFDEF ANTUNICODE}
+// Both the WideString and the string (ANSI) overloads always compile here
+// (not gated behind ANTUNICODE, unlike the rest of this ifdef block) so a
+// caller with a real wide path - e.g. one containing a character outside
+// the ANSI codepage - can launch/reveal it correctly via ShellExecuteW.
 procedure LaunchProg(const CommandLine: WideString); overload;
 procedure LaunchProg(const CommandLine, Folder: WideString); overload;
 procedure LaunchProg(const CommandLine, Params, Folder: WideString); overload;
 procedure LaunchExplorer(const FileName: WideString); overload;
-{$ELSE}
 procedure LaunchProg(const CommandLine: string); overload;
 procedure LaunchProg(const CommandLine, Folder: string); overload;
 procedure LaunchProg(const CommandLine, Params, Folder: string); overload;
 procedure LaunchExplorer(const FileName: string); overload;
-{$ENDIF}
 procedure DumpToFile(const FileName, Value: string);
 procedure LogToFile(const FileName, Value: string);
 function ValidateFileName(const AFileName: string): string;
@@ -83,7 +84,10 @@ function GetRealPictureExt(AStream: TStream; const IfPNG, IfJPG, IfGIF, IfBMP, C
 function IsSameFileSize(const File1, File2: TFileName): Boolean;
 function IsSameFileAttr(const File1, File2: TFileName; const Allow1hDiff: Boolean = False; const Epsilon: Extended = OneSecond): Boolean;
 function IsSameFileDate(const File1, File2: TFileName; const Allow1hDiff: Boolean = False; const Epsilon: Extended = OneSecond): Boolean;
-function ShortAnsiPathFromWide(const WidePath: WideString): string;
+function StoreablePathFromWide(const WidePath: WideString): string;
+function WidenStoredPath(const S: string): WideString;
+function WFileExists(const S: string): Boolean;
+function WGetFileSize64(const S: string; out Size: Int64): Boolean;
 function SelectFilesUnicodeSafe(OwnerWnd: HWND; const Filter, InitialDir, Title: string;
   AllowMultiSelect: Boolean; FileNames: TStrings): Boolean;
 
@@ -181,8 +185,6 @@ end;
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
 
-{$IFDEF ANTUNICODE}
-
 procedure LaunchProg(const CommandLine: WideString);
 begin
   if IsWindowsNT then
@@ -215,8 +217,6 @@ begin
     ShellExecute(0, nil, PChar(AnsiString('explorer.exe')), PChar(AnsiString('/select, "' + FileName + '"')), nil, SW_NORMAL);
 end;
 
-{$ELSE}
-
 procedure LaunchProg(const CommandLine: string);
 begin
   ShellExecute(0, nil, PChar(CommandLine), nil, nil, SW_NORMAL);
@@ -236,8 +236,6 @@ procedure LaunchExplorer(const FileName: string); overload;
 begin
   ShellExecute(0, nil, PChar('explorer.exe'), PChar('/select, "' + FileName + '"'), nil, SW_NORMAL);
 end;
-
-{$ENDIF}
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
@@ -379,10 +377,21 @@ var
   iSize: Int64;
   NewValue: string;
   SearchRec: TSearchRec;
+  Found: Boolean;
 begin
-  if FindFirst(strFileName, faAnyFile, SearchRec) = 0 then
+  Found := FindFirst(strFileName, faAnyFile, SearchRec) = 0;
+  if Found then
   begin
     iSize := (Int64(SearchRec.FindData.nFileSizeHigh) shl 32) + SearchRec.FindData.nFileSizeLow;
+    FindClose(SearchRec);
+  end
+  else
+    // The plain ANSI FindFirst above can't find a file whose real path
+    // isn't representable as ANSI text (see WidenStoredPath) - try the
+    // wide-aware lookup before giving up.
+    Found := WGetFileSize64(strFileName, iSize);
+  if Found then
+  begin
     if SizeUnit = fsuGB then
       // Kept as a decimal value (unlike B/KB/MB) since a whole-number GB count
       // is too coarse to be useful - most single movie files are a few GB.
@@ -410,7 +419,6 @@ begin
         except
         end;
     end;
-    FindClose(SearchRec);
     Inc(NumberOfFiles);
   end;
 end;
@@ -1077,69 +1085,45 @@ end;
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
 
-// Minimal WideString-native path splitting - SysUtils' ExtractFilePath/
-// ExtractFileName/etc. take a plain (ANSI) string, so calling them with a
-// WideString argument would narrow-convert it at the call boundary and
-// mangle the very characters this whole file is about preserving.
-function WExtractFilePath(const S: WideString): WideString;
+// True if S holds valid UTF-8 text that actually needs multi-byte
+// sequences to decode (pure ASCII is technically valid UTF-8 too, but
+// every single-byte ANSI string already "is" its own correct decoding, so
+// there's nothing to distinguish and no reason to route it through here).
+function IsValidMultibyteUtf8(const S: string): Boolean;
 var
-  i: Integer;
+  i, j, n, len: Integer;
+  b: Byte;
+  ok: Boolean;
 begin
-  Result := '';
-  for i := Length(S) downto 1 do
-    if (S[i] = '\') or (S[i] = '/') or (S[i] = ':') then
-    begin
-      Result := Copy(S, 1, i);
-      Exit;
-    end;
-end;
-
-function WExtractFileName(const S: WideString): WideString;
-begin
-  Result := Copy(S, Length(WExtractFilePath(S)) + 1, MaxInt);
-end;
-
-function WExtractFileExt(const S: WideString): WideString;
-var
-  Name: WideString;
-  i: Integer;
-begin
-  Result := '';
-  Name := WExtractFileName(S);
-  for i := Length(Name) downto 1 do
-    if Name[i] = '.' then
-    begin
-      Result := Copy(Name, i, MaxInt);
-      Exit;
-    end;
-end;
-
-// Replaces every character that can't round-trip through the current ANSI
-// codepage with '_'. Used to build a filename that's guaranteed safe to
-// narrow to AnsiString, since this app's whole pipeline is ANSI-string
-// based.
-function MakeAnsiSafeFileName(const WideName: WideString): WideString;
-var
-  i: Integer;
-begin
-  Result := WideName;
-  for i := 1 to Length(WideName) do
-    if WideString(AnsiString(WideName[i])) <> WideName[i] then
-      Result[i] := '_';
-end;
-
-// Cheap, non-cryptographic hash (FNV-1a) so the same original path always
-// maps to the same fallback name - lets a re-import find and reuse the
-// link it created last time instead of piling up duplicates.
-function SimpleWideHash(const S: WideString): Cardinal;
-var
-  i: Integer;
-begin
-  Result := 2166136261;
-  for i := 1 to Length(S) do
+  Result := False;
+  i := 1;
+  len := Length(S);
+  while i <= len do
   begin
-    Result := Result xor Cardinal(Ord(S[i]));
-    Result := Result * 16777619;
+    b := Byte(S[i]);
+    if b < $80 then
+    begin
+      Inc(i);
+      Continue;
+    end
+    else if (b and $E0) = $C0 then n := 1
+    else if (b and $F0) = $E0 then n := 2
+    else if (b and $F8) = $F0 then n := 3
+    else
+      Exit; // not a valid UTF-8 lead byte
+    if i + n > len then
+      Exit;
+    ok := True;
+    for j := 1 to n do
+      if (Byte(S[i + j]) and $C0) <> $80 then
+      begin
+        ok := False;
+        Break;
+      end;
+    if not ok then
+      Exit;
+    Result := True; // found at least one genuine multi-byte sequence
+    Inc(i, n + 1);
   end;
 end;
 
@@ -1147,53 +1131,55 @@ end;
 // it predates Delphi's native Unicode strings - so a filename containing a
 // character outside the current ANSI codepage (e.g. U+2044 FRACTION SLASH,
 // used in place of "/" in titles like ".hack//SIGN") gets mangled beyond
-// recovery the moment Windows hands it to any ANSI file API (this happens
-// at the OS/VCL boundary itself, before this app's own code runs).
+// recovery the moment Windows hands it to any ANSI file API. Rather than
+// touching the filesystem to work around that (a short name isn't always
+// available, and creating a same-content link the user didn't ask for is
+// unwelcome even when it would work), such a path is stored as UTF-8 bytes
+// inside the very same AnsiString field this app has always used - reading
+// it back out (WidenStoredPath) recovers the exact original wide path, and
+// every OS call that needs to touch the real file goes through one of the
+// W* helpers below instead of the plain ANSI one.
 //
-// Two fallbacks, tried in order:
-// 1. The file's 8.3 short name (always plain ASCII) - free, but only
-//    available when the volume has short-name generation enabled, which
-//    on modern Windows is commonly OFF by default for non-system drives
-//    (and exFAT doesn't support short names at all).
-// 2. An ASCII-safe hardlink created right next to the original file, on
-//    the same volume (hardlinks can't cross volumes, but NTFS - the only
-//    filesystem that supports them - never needs to here). It's a second
-//    name for the exact same file content: nothing about the original
-//    file changes, and deleting the link later doesn't touch the original.
-// Both are skipped for names that already round-trip through ANSI as-is.
-function ShortAnsiPathFromWide(const WidePath: WideString): string;
-const
-  InvalidAttrs = DWORD($FFFFFFFF);
-var
-  Buf: array[0..MAX_PATH] of WideChar;
-  Len: DWORD;
-  Dir, Ext, NameNoExt, LinkPath: WideString;
+// This is fully backward compatible: a path that round-trips through the
+// current ANSI codepage as-is (the overwhelming majority - anything pure
+// ASCII, and most accented text too) is stored completely unchanged, byte
+// for byte, exactly as before this fix existed.
+function StoreablePathFromWide(const WidePath: WideString): string;
 begin
-  Result := WidePath;
   if WideString(AnsiString(WidePath)) = WidePath then
-    Exit; // round-trips through the current ANSI codepage as-is - nothing to do
+    Result := WidePath
+  else
+    Result := UTF8Encode(WidePath);
+end;
 
-  FillChar(Buf, SizeOf(Buf), 0);
-  Len := GetShortPathNameW(PWideChar(WidePath), Buf, MAX_PATH);
-  if (Len > 0) and (WideString(AnsiString(WideString(Buf))) = WideString(Buf)) then
-  begin
-    Result := Buf;
-    Exit;
-  end;
+// The real, exact path to hand to an OS call for a value that came from
+// StoreablePathFromWide (or an older catalog entry that never needed it).
+function WidenStoredPath(const S: string): WideString;
+begin
+  if IsValidMultibyteUtf8(S) then
+    Result := UTF8Decode(S)
+  else
+    Result := S; // plain ASCII, or pre-existing legacy ANSI-codepage text -
+                 // exactly how this always worked before this fix.
+end;
 
-  Dir := WExtractFilePath(WidePath);
-  Ext := WExtractFileExt(WidePath);
-  NameNoExt := WExtractFileName(WidePath);
-  NameNoExt := Copy(NameNoExt, 1, Length(NameNoExt) - Length(Ext));
-  LinkPath := Dir + MakeAnsiSafeFileName(NameNoExt) + '_' +
-    WideString(IntToHex(SimpleWideHash(WidePath), 8)) + MakeAnsiSafeFileName(Ext);
+function WFileExists(const S: string): Boolean;
+var
+  Attrs: DWORD;
+begin
+  Attrs := GetFileAttributesW(PWideChar(WidenStoredPath(S)));
+  Result := (Attrs <> DWORD($FFFFFFFF)) and (Attrs and FILE_ATTRIBUTE_DIRECTORY = 0);
+end;
 
-  if GetFileAttributesW(PWideChar(LinkPath)) = InvalidAttrs then
-    if not CreateHardLinkW(PWideChar(LinkPath), PWideChar(WidePath), nil) then
-      Exit; // couldn't create it (read-only folder, no permission, not NTFS...)
-             // - leave Result as the original WidePath, same (broken) result
-             // as before, no worse than the status quo.
-  Result := string(AnsiString(LinkPath)); // built entirely from ASCII pieces
+function WGetFileSize64(const S: string; out Size: Int64): Boolean;
+var
+  Data: TWin32FileAttributeData;
+begin
+  Result := GetFileAttributesExW(PWideChar(WidenStoredPath(S)), GetFileExInfoStandard, @Data);
+  if Result then
+    Size := (Int64(Data.nFileSizeHigh) shl 32) + Data.nFileSizeLow
+  else
+    Size := 0;
 end;
 
 function SelectFilesUnicodeSafe(OwnerWnd: HWND; const Filter, InitialDir, Title: string;
@@ -1231,7 +1217,7 @@ begin
   Inc(P, Length(DirPart) + 1);
   if P^ = #0 then
     // Single file: the buffer holds the full path directly.
-    FileNames.Add(ShortAnsiPathFromWide(DirPart))
+    FileNames.Add(StoreablePathFromWide(DirPart))
   else
   begin
     if (Length(DirPart) = 0) or (DirPart[Length(DirPart)] <> '\') then
@@ -1239,7 +1225,7 @@ begin
     while P^ <> #0 do
     begin
       FilePart := PWideChar(P);
-      FileNames.Add(ShortAnsiPathFromWide(DirPart + FilePart));
+      FileNames.Add(StoreablePathFromWide(DirPart + FilePart));
       Inc(P, Length(FilePart) + 1);
     end;
   end;

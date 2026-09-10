@@ -20,6 +20,7 @@ type
   TMediaInfoProcNew = function (): TMediaInfoHandle cdecl stdcall;
   TMediaInfoProcOption = function (AHandle: TMediaInfoHandle; AOption: PChar; AValue: PChar): PChar cdecl stdcall;
   TMediaInfoProcOpen = function (AHandle: TMediaInfoHandle; AFile: PChar): Integer cdecl stdcall;
+  TMediaInfoProcOpenW = function (AHandle: TMediaInfoHandle; AFile: PWideChar): Integer cdecl stdcall;
   TMediaInfoProcGet = function (AHandle: TMediaInfoHandle; AStreamKind: Integer; AStreamNumber: Integer; AParameter: PChar; AKindOfInfo: Integer; AKindOfSearch: Integer): PChar cdecl stdcall;
   TMediaInfoProcGetI = function (AHandle: TMediaInfoHandle; AStreamKind: Integer; AStreamNumber: Integer; AParameter: Integer; AKindOfInfo: Integer): PChar cdecl stdcall;
   TMediaInfoProcDelete = procedure (AHandle: TMediaInfoHandle) cdecl stdcall;
@@ -31,6 +32,7 @@ type
     FProcNew : TMediaInfoProcNew;
     FProcOption: TMediaInfoProcOption;
     FProcOpen: TMediaInfoProcOpen;
+    FProcOpenW: TMediaInfoProcOpenW;
     FProcGet: TMediaInfoProcGet;
     FProcGetI: TMediaInfoProcGetI;
     FProcDelete: TMediaInfoProcDelete;
@@ -40,7 +42,8 @@ type
     destructor Destroy; override;
     function Version: string;
     function Parameters: string;
-    function Open(const AFileName: string): Integer;
+    function Open(const AFileName: string): Integer; overload;
+    function Open(const AFileName: WideString): Integer; overload;
     function Get(const AStreamKind: TMediaInfoStream; const AStreamNumber: Integer; const AParameter: string; const AKindOfInfo: TMediaInfoInfo = miiInfoText; const AKindOfSearch: TMediaInfoInfo = miiInfoName): string;
     function GetI(const AStreamKind: TMediaInfoStream; const AStreamNumber: Integer; const AParameter: Integer; const AKindOfInfo: TMediaInfoInfo = miiInfoText): string;
   end;
@@ -116,6 +119,18 @@ begin
   if @FProcOpen = nil then
     RaiseLastOSError;
   Result := FProcOpen(FHandle, PChar(AFileName));
+end;
+
+// The wide entry point, used for a path this app couldn't represent as a
+// plain ANSI string (see functions_files.pas' WidenStoredPath) - MediaInfo
+// (without the "A" suffix) is UTF-16/wchar_t-based, unlike MediaInfoA_Open.
+function TMediaInfo.Open(const AFileName: WideString): Integer;
+begin
+  if @FProcOpenW = nil then
+    @FProcOpenW := GetProcAddress(FLib, 'MediaInfo_Open');
+  if @FProcOpenW = nil then
+    RaiseLastOSError;
+  Result := FProcOpenW(FHandle, PWideChar(AFileName));
 end;
 
 {-------------------------------------------------------------------------------

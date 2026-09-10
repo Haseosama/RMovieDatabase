@@ -4,9 +4,9 @@
 
 [Setup]
 AppName=RMovieDatabase
-AppVerName=RMovieDatabase 1.3.28.0
+AppVerName=RMovieDatabase 1.3.30.0
 AppPublisher=RMovieDatabase
-AppVersion=1.3.28.0
+AppVersion=1.3.30.0
 AppId=RMovieDatabase
 
 DefaultDirName={pf}\RMovieDatabase

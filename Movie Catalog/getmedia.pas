@@ -327,7 +327,7 @@ var
   s, tmp: string;
 begin
   Result := False;
-  if (not FileExists(FileName)) or (Media = nil) then
+  if (not WFileExists(FileName)) or (Media = nil) then
     Exit;
   Result := True;
   try
@@ -401,7 +401,7 @@ begin
         while (i < Length(extImage)) and (Media.Value[mediaPicture] = '') do
         begin
           tmp := Path + Name + extImage[i];
-          if FileExists(tmp) then
+          if WFileExists(tmp) then
             Media.Value[mediaPicture] := tmp;
           Inc(i);
         end;
@@ -409,7 +409,7 @@ begin
         while (i < Length(extImage)) and (Media.Value[mediaPicture] = '') do
         begin
           tmp := Path + Folder + extImage[i];
-          if FileExists(tmp) then
+          if WFileExists(tmp) then
             Media.Value[mediaPicture] := tmp;
           Inc(i);
         end;
@@ -422,7 +422,7 @@ begin
             while (i < Length(extImage)) and (Media.Value[mediaPicture] = '') do
             begin
               tmp := Path + Strings[p] + extImage[i];
-              if FileExists(tmp) then
+              if WFileExists(tmp) then
                 Media.Value[mediaPicture] := tmp;
               Inc(i);
             end;
@@ -515,7 +515,7 @@ begin
       begin
         with TMediaInfo.Create(strFileMediaInfoDLL, True) do
         try
-          if Open(FileName) <> 0 then
+          if Open(WidenStoredPath(FileName)) <> 0 then
           begin
             if (MediaFilter = nil) or MediaFilter.Value[mediaLength]  then
               VideoLength := StrToIntDef(Get(misStreamGeneral, 0, 'PlayTime'), 0) div 1000 div 60;

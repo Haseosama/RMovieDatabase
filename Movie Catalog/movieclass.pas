@@ -4454,7 +4454,7 @@ var
       not StartsText('http://', FileName) then
     begin
       FullName := ExpandFileName(FileName);
-      if FileExists(FullName) then
+      if WFileExists(FullName) then
         Result := ExtractRelativePath(ExtractFilePath(CatalogFileDst),
           ExtractFilePath(FullName)) + ExtractFileName(FullName);
     end;

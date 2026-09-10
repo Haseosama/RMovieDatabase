@@ -6223,8 +6223,8 @@ begin
       SetCurrentDir(ExtractFilePath(FCatalogFile.CurrentFile))
     else
       SetCurrentDir(strDirCatalogs);
-    if FileExists(ExpandFileName(url)) then
-      LaunchProg(ExpandFileName(url))
+    if WFileExists(ExpandFileName(url)) then
+      LaunchProg(WidenStoredPath(ExpandFileName(url)))
     else
       LaunchProg(url);
   end
@@ -6292,7 +6292,7 @@ begin
       SetCurrentDir(ExtractFilePath(FCatalogFile.CurrentFile))
     else
       SetCurrentDir(strDirCatalogs);
-    LaunchExplorer(ExpandFileName(url));
+    LaunchExplorer(WidenStoredPath(ExpandFileName(url)));
   end
 end;
 
@@ -7467,12 +7467,12 @@ begin
           Ext := LowerCase(ExtractFileExt(FileName));
           if (IndexText(Ext, extImage) <> -1) or
              ( (ImportPicture or SameText(ext, '.film')) and
-               (FileExists(ChangeFileExt(FileName, '.jpg')) or
-                FileExists(ChangeFileExt(FileName, '.jpeg')) or
-                FileExists(ChangeFileExt(FileName, '.jpe')) or
-                FileExists(ChangeFileExt(FileName, '.png')) or
-                FileExists(ChangeFileExt(FileName, '.gif')) or
-                FileExists(ChangeFileExt(FileName, '.bmp'))) ) then
+               (WFileExists(ChangeFileExt(FileName, '.jpg')) or
+                WFileExists(ChangeFileExt(FileName, '.jpeg')) or
+                WFileExists(ChangeFileExt(FileName, '.jpe')) or
+                WFileExists(ChangeFileExt(FileName, '.png')) or
+                WFileExists(ChangeFileExt(FileName, '.gif')) or
+                WFileExists(ChangeFileExt(FileName, '.bmp'))) ) then
           begin
             with TPictureDragDropWin.Create(Application) do
               try
@@ -7559,17 +7559,17 @@ begin
                   if ImportPicture then
                   begin
                     PicPath := '';
-                    if FileExists(ChangeFileExt(FileName, '.jpg')) then
+                    if WFileExists(ChangeFileExt(FileName, '.jpg')) then
                       PicPath := ChangeFileExt(FileName, '.jpg')
-                    else if FileExists(ChangeFileExt(FileName, '.jpeg')) then
+                    else if WFileExists(ChangeFileExt(FileName, '.jpeg')) then
                       PicPath := ChangeFileExt(FileName, '.jpeg')
-                    else if FileExists(ChangeFileExt(FileName, '.jpe')) then
+                    else if WFileExists(ChangeFileExt(FileName, '.jpe')) then
                       PicPath := ChangeFileExt(FileName, '.jpe')
-                    else if FileExists(ChangeFileExt(FileName, '.png')) then
+                    else if WFileExists(ChangeFileExt(FileName, '.png')) then
                       PicPath := ChangeFileExt(FileName, '.png')
-                    else if FileExists(ChangeFileExt(FileName, '.gif')) then
+                    else if WFileExists(ChangeFileExt(FileName, '.gif')) then
                       PicPath := ChangeFileExt(FileName, '.gif')
-                    else if FileExists(ChangeFileExt(FileName, '.bmp')) then
+                    else if WFileExists(ChangeFileExt(FileName, '.bmp')) then
                       PicPath := ChangeFileExt(FileName, '.bmp');
                     if PicPath <> '' then
                     begin
@@ -7626,17 +7626,17 @@ begin
                     FrmMovie.EOriginalTitle.Text := FrmMovie.ETranslatedTitle.Text;
                     FrmMovie.ETranslatedTitle.Text := '';
                   end;
-                  if FileExists(ChangeFileExt(FileName, '.jpg')) then
+                  if WFileExists(ChangeFileExt(FileName, '.jpg')) then
                     PicPath := ChangeFileExt(FileName, '.jpg')
-                  else if FileExists(ChangeFileExt(FileName, '.jpeg')) then
+                  else if WFileExists(ChangeFileExt(FileName, '.jpeg')) then
                     PicPath := ChangeFileExt(FileName, '.jpeg')
-                  else if FileExists(ChangeFileExt(FileName, '.jpe')) then
+                  else if WFileExists(ChangeFileExt(FileName, '.jpe')) then
                     PicPath := ChangeFileExt(FileName, '.jpe')
-                  else if FileExists(ChangeFileExt(FileName, '.png')) then
+                  else if WFileExists(ChangeFileExt(FileName, '.png')) then
                     PicPath := ChangeFileExt(FileName, '.png')
-                  else if FileExists(ChangeFileExt(FileName, '.gif')) then
+                  else if WFileExists(ChangeFileExt(FileName, '.gif')) then
                     PicPath := ChangeFileExt(FileName, '.gif')
-                  else if FileExists(ChangeFileExt(FileName, '.bmp')) then
+                  else if WFileExists(ChangeFileExt(FileName, '.bmp')) then
                     PicPath := ChangeFileExt(FileName, '.bmp');
                   if PicPath <> '' then
                   begin
