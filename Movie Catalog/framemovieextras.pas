@@ -87,6 +87,7 @@ type
     TBItemURLOpen: TTBXItem;
     TBSeparatorExtra: TTBXSeparatorItem;
     ThumbsDisplayInfo: TCheckBox;
+    ThumbsListMode: TCheckBox;
     PopupMovieExtras: TTBXPopupMenu;
     MnuMepImportFiles: TTBXItem;
     MnuMepAdd: TTBXItem;
@@ -172,6 +173,7 @@ type
     procedure ThumbsSizerChange(Sender: TObject);
     procedure ThumbsDisplayTitleClick(Sender: TObject);
     procedure ThumbsDisplayInfoClick(Sender: TObject);
+    procedure ThumbsListModeClick(Sender: TObject);
     procedure ThumbsViewerCellFocusedChange(Sender: TObject; IdxGrp,
       IdxItem: Integer; Data: Int64);
     {End ThumbsViewer}
@@ -1873,6 +1875,16 @@ begin
     CellStyle := CellStyle + 1;
     h := h + 20;
   end;
+
+  if ThumbsListMode.Checked then
+  begin
+    // Compact single-line row instead of a thumbnail card - CellWidth wider
+    // than the panel forces the smart-view to lay out a single column.
+    CellStyle := 4;
+    w := 1000;
+    h := 22;
+  end;
+
   ThumbsViewer.CellWidth := w;
   ThumbsViewer.CellHeight := h;
 
@@ -2030,6 +2042,22 @@ begin
 
   ItemPaintBasic(Canvas, Cell, State,
     (ThumbsViewer.IdxGrp = IdxGrp) and (ThumbsViewer.IdxItem = IdxItem));
+
+  if CellStyle = 4 then
+  begin
+    // Compact list row: number + title on a single line, no thumbnail.
+    if (State = svSelected) or (State = svHotSelected) then
+      SetTextColor(Canvas.Handle, clWhite)
+    else
+      SetTextColor(Canvas.Handle, clBlack);
+    R := Cell;
+    R.Left := R.Left + 6;
+    R.Right := R.Right - 6;
+    Txt := IntToStr(Extra.iNumber) + ' - ' + Extra.strTitle;
+    DrawText(Canvas.Handle, PChar(Txt), Length(Txt), R, DT_END_ELLIPSIS or
+      DT_SINGLELINE or DT_NOPREFIX or DT_LEFT or DT_VCENTER);
+    Exit;
+  end;
 
   F := ThumbsViewer.Focused;
   S := (State = svSelected) or (State = svHotSelected);
@@ -2713,6 +2741,14 @@ end;
 -------------------------------------------------------------------------------}
 
 procedure TMovieFrameExtras.ThumbsDisplayInfoClick(Sender: TObject);
+begin
+  ThumbsSizerChange(Sender);
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+procedure TMovieFrameExtras.ThumbsListModeClick(Sender: TObject);
 begin
   ThumbsSizerChange(Sender);
 end;

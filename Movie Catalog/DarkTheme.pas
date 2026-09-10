@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Classes, SysUtils, Graphics, Controls, Forms, StdCtrls, ExtCtrls,
-  ComCtrls, CheckLst, TypInfo, base, messageform;
+  ComCtrls, CheckLst, TypInfo, CommCtrl, base, messageform;
 
 const
   DarkBgForm     = TColor($2D2D30); // dialogs, panels, group boxes
@@ -29,6 +29,13 @@ procedure ForceFullRepaint(AHandle: HWND);
 // handle, when supported by the OS. Harmless no-op otherwise.
 procedure ApplyDarkWindowTheme(AHandle: HWND);
 
+// Same as ApplyDarkWindowTheme, but also recurses into every native child
+// window (Win32 HWND, not just VCL child controls). Needed for components
+// whose actual scrollbar is a separate native child window nested inside
+// the control's own handle (e.g. THTMLViewer) rather than a non-client
+// scrollbar on the control's own handle.
+procedure ApplyDarkWindowThemeRecursive(AHandle: HWND);
+
 implementation
 
 type
@@ -45,7 +52,51 @@ type
     republishes them as published). }
   TCustomPanelAccess = class(TCustomPanel);
 
+  { OnCustomDrawItem is only protected on TCustomListView (TListView
+    republishes it as published). }
+  TCustomListViewAccess = class(TCustomListView);
+
+  { Same protected/published split as above, for TCustomTreeView/TTreeView. }
+  TCustomTreeViewAccess = class(TCustomTreeView);
+
+  { A themed (ComCtl32 v6) TListView paints unselected item/subitem text
+    with the OS theme's own text color, ignoring the control's Font.Color
+    property outright - e.g. the Scripting window's script options/
+    parameters/limitations lists (getscript.pas) stayed dark-on-dark.
+    Forcing the canvas font color during NM_CUSTOMDRAW is the standard
+    workaround. Needs a method (not a plain procedure) since OnCustomDrawItem
+    is an "of object" event. }
+  TListViewDarkDrawer = class
+    procedure CustomDrawItem(Sender: TCustomListView; Item: TListItem;
+      State: TCustomDrawState; var DefaultDraw: Boolean);
+  end;
+
+  { Same fix, for TTreeView (e.g. the script "pick a result" tree in
+    getscript_picktree.pas - "Titles search results" and its children). }
+  TTreeViewDarkDrawer = class
+    procedure CustomDrawItem(Sender: TCustomTreeView; Node: TTreeNode;
+      State: TCustomDrawState; var DefaultDraw: Boolean);
+  end;
+
 function SetWindowTheme(hWnd: HWND; pszSubAppName, pszSubIdList: PWideChar): HRESULT; stdcall; external 'uxtheme.dll' name 'SetWindowTheme';
+
+var
+  ListViewDarkDrawer: TListViewDarkDrawer;
+  TreeViewDarkDrawer: TTreeViewDarkDrawer;
+
+procedure TListViewDarkDrawer.CustomDrawItem(Sender: TCustomListView; Item: TListItem;
+  State: TCustomDrawState; var DefaultDraw: Boolean);
+begin
+  Sender.Canvas.Font.Color := DarkText;
+  DefaultDraw := True;
+end;
+
+procedure TTreeViewDarkDrawer.CustomDrawItem(Sender: TCustomTreeView; Node: TTreeNode;
+  State: TCustomDrawState; var DefaultDraw: Boolean);
+begin
+  Sender.Canvas.Font.Color := DarkText;
+  DefaultDraw := True;
+end;
 
 procedure ApplyDarkWindowTheme(AHandle: HWND);
 begin
@@ -54,6 +105,20 @@ begin
     SetWindowTheme(AHandle, 'DarkMode_Explorer', nil);
   except
     // Older Windows without dark mode support: ignore.
+  end;
+end;
+
+procedure ApplyDarkWindowThemeRecursive(AHandle: HWND);
+var
+  Child: HWND;
+begin
+  if AHandle = 0 then Exit;
+  ApplyDarkWindowTheme(AHandle);
+  Child := GetWindow(AHandle, GW_CHILD);
+  while Child <> 0 do
+  begin
+    ApplyDarkWindowThemeRecursive(Child);
+    Child := GetWindow(Child, GW_HWNDNEXT);
   end;
 end;
 
@@ -111,7 +176,39 @@ begin
     (AControl is TCustomListView) or (AControl is TCustomTreeView);
 
   if IsEditLike then
-    SetControlColor(AControl, DarkBgEdit)
+  begin
+    SetControlColor(AControl, DarkBgEdit);
+    { A themed (ComCtl32 "Explorer" visual style) ListView/TreeView draws
+      unselected/non-hot item text via DrawThemeText, which reads its color
+      straight from the visual style's own color table and ignores whatever
+      text color OnCustomDrawItem sets on the canvas - only the
+      selected/hot states happened to come out readable (e.g. the Scripting
+      window's script options/parameters lists, or the "pick a search
+      result" tree, stayed dark-on-dark otherwise). Stripping the theme from
+      the control's handle drops it back to plain GDI text drawing, which
+      does respect the custom-draw font color in every state. }
+    if AControl is TCustomListView then
+    begin
+      SetWindowTheme(TCustomListViewAccess(AControl).Handle, '', '');
+      if not Assigned(TCustomListViewAccess(AControl).OnCustomDrawItem) then
+        TCustomListViewAccess(AControl).OnCustomDrawItem := ListViewDarkDrawer.CustomDrawItem;
+      { OnCustomDrawItem's per-item text color only reliably applies in
+        Report view - in Icon/SmallIcon/List view (e.g. the Scripting
+        window's script browser, lstScripts) the label text ignores it and
+        keeps using the control's built-in default, which the theme strip
+        above doesn't touch. LVM_SETTEXTCOLOR sets that built-in default
+        directly and is respected in every view style. }
+      SendMessage(TCustomListViewAccess(AControl).Handle, LVM_SETTEXTCOLOR, 0, ColorToRGB(DarkText));
+      SendMessage(TCustomListViewAccess(AControl).Handle, LVM_SETTEXTBKCOLOR, 0, ColorToRGB(DarkBgEdit));
+      SendMessage(TCustomListViewAccess(AControl).Handle, LVM_SETBKCOLOR, 0, ColorToRGB(DarkBgEdit));
+    end
+    else if AControl is TCustomTreeView then
+    begin
+      SetWindowTheme(TCustomTreeViewAccess(AControl).Handle, '', '');
+      if not Assigned(TCustomTreeViewAccess(AControl).OnCustomDrawItem) then
+        TCustomTreeViewAccess(AControl).OnCustomDrawItem := TreeViewDarkDrawer.CustomDrawItem;
+    end;
+  end
   else
   begin
     SetControlColor(AControl, DarkBgForm);
@@ -143,12 +240,12 @@ begin
       elsewhere in the app. }
   end;
 
-  { ApplyDarkWindowTheme (SetWindowTheme 'DarkMode_Explorer') is deliberately
-    NOT applied here: on a native TCustomTreeView (e.g. the Preferences
-    dialog's navigation tree) it causes a runtime error 217 (invalid
-    pointer operation) deep inside VCL's own TCustomTreeView.CustomDrawItem,
-    apparently reached on app shutdown - a genuine crash outweighs the
-    cosmetic gain of an OS-dark-styled native scrollbar/header. }
+  { ApplyDarkWindowTheme (SetWindowTheme 'DarkMode_Explorer', an OS dark
+    scrollbar/header skin) is deliberately never called on a TCustomTreeView
+    (e.g. the Preferences dialog's navigation tree) - applying that specific
+    theme caused a runtime error 217 deep inside VCL's own
+    TCustomTreeView.CustomDrawItem on app shutdown. That's a different call
+    from the theme-stripping (SetWindowTheme '','') above. }
 end;
 
 procedure ApplyDarkTheme(AControl: TControl);
@@ -195,6 +292,8 @@ begin
 end;
 
 initialization
+  ListViewDarkDrawer := TListViewDarkDrawer.Create;
+  TreeViewDarkDrawer := TTreeViewDarkDrawer.Create;
   base.OnBaseDlgCreate := BaseDlgCreateHook;
   base.OnBaseDlgShow := BaseDlgShowHook;
   messageform.OnMessageWinShow := MessageWinShowHook;
@@ -203,5 +302,7 @@ finalization
   base.OnBaseDlgCreate := nil;
   base.OnBaseDlgShow := nil;
   messageform.OnMessageWinShow := nil;
+  ListViewDarkDrawer.Free;
+  TreeViewDarkDrawer.Free;
 
 end.

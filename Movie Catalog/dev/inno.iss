@@ -4,9 +4,9 @@
 
 [Setup]
 AppName=RMovieDatabase
-AppVerName=RMovieDatabase 4.2.3.3
+AppVerName=RMovieDatabase 1.3.26.0
 AppPublisher=RMovieDatabase
-AppVersion=4.2.3.3
+AppVersion=1.3.26.0
 AppId=RMovieDatabase
 
 DefaultDirName={pf}\RMovieDatabase
@@ -20,6 +20,7 @@ OutputBaseFilename=RMovieDatabase_install
 ChangesAssociations=true
 UninstallDisplayName=RMovieDatabase
 AllowNoIcons=true
+WizardStyle=modern
 
 Compression=lzma
 SolidCompression=yes
@@ -30,6 +31,147 @@ var
   DocsDir: String;
   UseDataDir: Boolean;
   AppVirtualDir: String;
+
+const
+  DarkBg      = $2D2D2D; // main window/page background
+  DarkBgAlt   = $1E1E1E; // recessed areas (license/memo boxes)
+  DarkText    = $E6E6E6;
+  DarkAccent  = $FF9933; // TColor is $BBGGRR - this is RGB(0x33,0x99,0xFF), the app's own accent blue
+
+function SetWindowTheme(hWnd: LongWord; pszSubAppName, pszSubIdList: WideString): LongWord;
+  external 'SetWindowTheme@uxtheme.dll stdcall';
+
+procedure DarkenControl(C: TControl);
+begin
+  if C is TNewEdit then
+  begin
+    TNewEdit(C).Color := DarkBgAlt;
+    TNewEdit(C).Font.Color := DarkText;
+  end
+  else if C is TPasswordEdit then
+  begin
+    TPasswordEdit(C).Color := DarkBgAlt;
+    TPasswordEdit(C).Font.Color := DarkText;
+  end
+  else if C is TNewCheckListBox then
+  begin
+    TNewCheckListBox(C).Color := DarkBgAlt;
+    TNewCheckListBox(C).Font.Color := DarkText;
+  end
+  else if C is TListBox then
+  begin
+    TListBox(C).Color := DarkBgAlt;
+    TListBox(C).Font.Color := DarkText;
+  end
+  else if C is TRichEditViewer then
+  begin
+    TRichEditViewer(C).Color := DarkBgAlt;
+    TRichEditViewer(C).Font.Color := DarkText;
+  end
+  else if C is TNewMemo then
+  begin
+    TNewMemo(C).Color := DarkBgAlt;
+    TNewMemo(C).Font.Color := DarkText;
+  end
+  else if C is TNewComboBox then
+  begin
+    TNewComboBox(C).Color := DarkBgAlt;
+    TNewComboBox(C).Font.Color := DarkText;
+  end
+  else if C is TPanel then
+  begin
+    TPanel(C).Color := DarkBg;
+    TPanel(C).Font.Color := DarkText;
+  end
+  else if C is TNewNotebookPage then
+    TNewNotebookPage(C).Color := DarkBg
+  else if C is TNewStaticText then
+    TNewStaticText(C).Font.Color := DarkText
+  else if C is TLabel then
+    TLabel(C).Font.Color := DarkText
+  else if C is TNewRadioButton then
+  begin
+    { Like the app's own native ListView/TreeView bug, this button's label
+      is drawn via the OS visual style (DrawThemeText), which ignores
+      Font.Color entirely - e.g. the License Agreement page's "I accept" /
+      "I do not accept" text stayed dark-on-dark despite this. Stripping the
+      theme from the control's own handle drops it back to plain GDI text
+      drawing, which does respect Font.Color. }
+    TNewRadioButton(C).Font.Color := DarkText;
+    SetWindowTheme(TNewRadioButton(C).Handle, '', '');
+  end
+  else if C is TNewCheckBox then
+  begin
+    TNewCheckBox(C).Font.Color := DarkText;
+    SetWindowTheme(TNewCheckBox(C).Handle, '', '');
+  end;
+  // TNewButton left alone on purpose - buttons stay their default white/system look
+end;
+
+procedure DarkenRecursive(C: TWinControl);
+var
+  i: Integer;
+begin
+  DarkenControl(C);
+  for i := 0 to C.ControlCount - 1 do
+  begin
+    DarkenControl(C.Controls[i]);
+    if C.Controls[i] is TWinControl then
+      DarkenRecursive(TWinControl(C.Controls[i]));
+  end;
+end;
+
+procedure ApplyDarkTheme;
+var
+  i: Integer;
+begin
+  WizardForm.Color := DarkBg;
+  WizardForm.MainPanel.Color := DarkBg;
+  WizardForm.PageNameLabel.Font.Color := DarkText;
+  WizardForm.PageDescriptionLabel.Font.Color := DarkText;
+  WizardForm.WelcomeLabel1.Font.Color := DarkText;
+  WizardForm.WelcomeLabel2.Font.Color := DarkText;
+  WizardForm.FinishedLabel.Font.Color := DarkText;
+  WizardForm.FinishedHeadingLabel.Font.Color := DarkText;
+
+  for i := 0 to WizardForm.OuterNotebook.PageCount - 1 do
+    TNewNotebookPage(WizardForm.OuterNotebook.Pages[i]).Color := DarkBg;
+  for i := 0 to WizardForm.InnerNotebook.PageCount - 1 do
+    TNewNotebookPage(WizardForm.InnerNotebook.Pages[i]).Color := DarkBg;
+
+  DarkenRecursive(WizardForm.InnerPage);
+  DarkenRecursive(WizardForm.OuterNotebook);
+  DarkenRecursive(WizardForm.InnerNotebook);
+
+  { TRichEditViewer (LicenseMemo/InfoBeforeMemo/InfoAfterMemo) loads its
+    content as RTF, which carries its own per-run text color baked in at
+    load time - the generic DarkenControl pass above sets the control's
+    ambient Font.Color, which a RichEdit only applies to text typed AFTER
+    that point, not to what's already loaded, so the license/readme text
+    stayed dark-on-dark. UseRichEdit=False drops it back to a plain-text
+    control, which always renders every character in the control's own
+    Color/Font - fine here since these are plain .txt files with no real
+    RTF formatting to lose. }
+  WizardForm.LicenseMemo.UseRichEdit := False;
+  WizardForm.LicenseMemo.Font.Color := DarkText;
+  WizardForm.LicenseMemo.Color := DarkBgAlt;
+  WizardForm.InfoBeforeMemo.UseRichEdit := False;
+  WizardForm.InfoBeforeMemo.Font.Color := DarkText;
+  WizardForm.InfoBeforeMemo.Color := DarkBgAlt;
+  WizardForm.InfoAfterMemo.UseRichEdit := False;
+  WizardForm.InfoAfterMemo.Font.Color := DarkText;
+  WizardForm.InfoAfterMemo.Color := DarkBgAlt;
+end;
+
+procedure InitializeWizard();
+begin
+  ApplyDarkTheme;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  ApplyDarkTheme;
+end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
@@ -113,6 +255,7 @@ Source: "Templates\Indigo\*.*"; DestDir: "{code:GetDataDir}\Templates\Indigo"; F
 Source: "Templates\RedLine\*.*"; DestDir: "{code:GetDataDir}\Templates\RedLine"; Flags: ignoreversion; Components: HtmlTemplates
 Source: "Templates\BlueBasic\*.*"; DestDir: "{code:GetDataDir}\Templates\BlueBasic"; Flags: ignoreversion; Components: HtmlTemplates
 Source: "Templates\Rainbow Seagull\*.*"; DestDir: "{code:GetDataDir}\Templates\Rainbow Seagull"; Flags: ignoreversion; Components: HtmlTemplates
+Source: "Templates\Haseo\*.*"; DestDir: "{code:GetDataDir}\Templates\Haseo"; Flags: ignoreversion recursesubdirs; Components: HtmlTemplates
 Source: "Templates\*.frf"; DestDir: "{code:GetDataDir}\Templates"; Flags: onlyifdoesntexist; Components: PrintTemplates
 
 Source: "Scripts\*.*"; DestDir: "{code:GetDataDir}\Scripts"; Flags: ignoreversion; Components: Scripts

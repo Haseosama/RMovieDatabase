@@ -104,6 +104,7 @@ TSettings = class(TObject)
       ExtrasThumbsSize:         Integer;
       ExtrasThumbsDisplayTitle: Boolean;
       ExtrasThumbsDisplayInfo:  Boolean;
+      ExtrasListMode:           Boolean;
       MovieInfosTabIndex:       Integer;
       MovieInfosBothWidth:      Integer;
       MovieInfosHideMediaFields:Boolean;
@@ -214,6 +215,7 @@ TSettings = class(TObject)
       ScriptRemember2:          string;
       Includemov:               Integer;
       LangFilterExcl:           string;
+      HiddenScripts:            string;
       ListViewStyle:            Integer;
       ShowResGetInfo:           Boolean;
       ShowResScripting:         Boolean;
@@ -997,6 +999,7 @@ begin
     ExtrasThumbsSize := Properties.IntValue('ExtrasThumbsSize', 5);
     ExtrasThumbsDisplayTitle := Properties.BoolValue('ExtrasThumbsDisplayTitle', False);
     ExtrasThumbsDisplayInfo := Properties.BoolValue('ExtrasThumbsDisplayInfo', False);
+    ExtrasListMode := Properties.BoolValue('ExtrasListMode', False);
     MovieInfosTabIndex := Properties.IntValue('MovieInfosTabIndex', 0);
     MovieInfosBothWidth := Properties.IntValue('MovieInfosBothWidth', 0);
     MovieInfosHideMediaFields := Properties.BoolValue('MovieInfosHideMediaFields', False);
@@ -1261,6 +1264,7 @@ begin
     ScriptRemember2 := Properties.Value('ScriptRemember2', '');
     Includemov := Properties.IntValue('Includemov', 0);
     LangFilterExcl := Properties.Value('LangFilterExcl', '');
+    HiddenScripts := Properties.Value('HiddenScripts', '');
     ListViewStyle := Properties.IntValue('ListViewStyle', 2 {vsList});
     ShowResGetInfo := Properties.BoolValue('ShowResGetInfo', True);
     ShowResScripting := Properties.BoolValue('ShowResScripting', False);
@@ -1396,7 +1400,7 @@ begin
     begin
       ImagesInMenu := Properties.BoolValue('ImagesInMenu', True);
       OfficeXP := Properties.BoolValue('OfficeXP', False);
-      DarkTheme := Properties.BoolValue('DarkTheme', False);
+      DarkTheme := Properties.BoolValue('DarkTheme', True);
       if IsThemedXP then
         IconSet := Properties.Value('IconSet', 'Windows XP')
       else
@@ -1408,7 +1412,7 @@ begin
       SoftBorders := Properties.BoolValue('SoftBorders', False);
       NaturalCompare := Properties.BoolValue('NaturalCompare', True);
       ScrollUnderPointer := Properties.BoolValue('ScrollUnderPointer', True);
-      AutoFocus := Properties.BoolValue('AutoFocus', False);
+      AutoFocus := Properties.BoolValue('AutoFocus', True);
       ForceRefresh := Properties.BoolValue('ForceRefresh', True);
       CurItem := Parent;
     end; // Options/Display
@@ -1584,14 +1588,6 @@ begin
         ImportSize := Properties.BoolValue('Size', True);
         ImportSizeString := Properties.BoolValue('SizeString', True);
         ImportSizeUnit := TFileSizeUnit(Properties.IntValue('SizeUnit', 2));
-        if StrToIntDef(StringReplace(Copy(version, 1, 3), '.', '', []), 35) < 35 then
-        // unit "GB" added to the list in version 3.5, and the list order was reversed
-          case Integer(ImportSizeUnit) of
-            1:  ImportSizeUnit := fsuKB;
-            2:  ImportSizeUnit := fsuB;
-          else
-            ImportSizeUnit := fsuMB;
-          end;
         ImportPicture := Properties.BoolValue('Picture', False);
         ImportInternalAVI := Properties.BoolValue('InternalAVI', False);
         ImportLength := Properties.BoolValue('Length', True);
@@ -1839,6 +1835,7 @@ begin
       Properties.Add('ExtrasThumbsSize', ExtrasThumbsSize);
       Properties.Add('ExtrasThumbsDisplayTitle', ExtrasThumbsDisplayTitle);
       Properties.Add('ExtrasThumbsDisplayInfo', ExtrasThumbsDisplayInfo);
+      Properties.Add('ExtrasListMode', ExtrasListMode);
       Properties.Add('MovieInfosTabIndex', MovieInfosTabIndex);
       Properties.Add('MovieInfosBothWidth', MovieInfosBothWidth);
       Properties.Add('MovieInfosHideMediaFields', MovieInfosHideMediaFields);
@@ -1982,6 +1979,7 @@ begin
       Properties.Add('ScriptRemember2', ScriptRemember2);
       Properties.Add('Includemov', Includemov);
       Properties.Add('LangFilterExcl', LangFilterExcl);
+      Properties.Add('HiddenScripts', HiddenScripts);
       Properties.Add('ListViewStyle', ListViewStyle);
       Properties.Add('ShowResGetInfo', ShowResGetInfo);
       Properties.Add('ShowResScripting', ShowResScripting);

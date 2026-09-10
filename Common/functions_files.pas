@@ -45,6 +45,7 @@ procedure LogToFile(const FileName, Value: string);
 function ValidateFileName(const AFileName: string): string;
 procedure ExtractFileSize(const strFileName: string; MakeString: Boolean; var FileSize: string; var NumberOfFiles: Integer; SizeUnit: TFileSizeUnit);
 function GetFileSizeUnitId(SizeUnit: TFileSizeUnit): Integer;
+function SumSizeStr(const A, B: string; SizeUnit: TFileSizeUnit): string;
 function Deltree(sDir: string): Boolean;
 function GetBuild3(const AFileName: TAntFileName): string;
 function GetBuild4(const AFileName: TAntFileName): string;
@@ -284,7 +285,7 @@ begin
           Result[i] := '''';
         '?' :
           Result[i] := '.';
-        '\', ':', '/', '*', '<', '>', '|', '¦' :
+        '\', ':', '/', '*', '<', '>', '|' :
           Result[i] := '-';
       end;
   end else
@@ -373,27 +374,36 @@ end;
 procedure ExtractFileSize(const strFileName: string; MakeString: Boolean; var FileSize: string; var NumberOfFiles: Integer; SizeUnit: TFileSizeUnit);
 var
   iSize: Int64;
+  NewValue: string;
   SearchRec: TSearchRec;
 begin
   if FindFirst(strFileName, faAnyFile, SearchRec) = 0 then
   begin
     iSize := (Int64(SearchRec.FindData.nFileSizeHigh) shl 32) + SearchRec.FindData.nFileSizeLow;
-    if SizeUnit > fsuMB then
-      iSize := iSize div 1024;
-    if SizeUnit > fsuKB then
-      iSize := iSize div 1024;
-    if SizeUnit > fsuB then
-      iSize := iSize div 1024;
+    if SizeUnit = fsuGB then
+      // Kept as a decimal value (unlike B/KB/MB) since a whole-number GB count
+      // is too coarse to be useful - most single movie files are a few GB.
+      NewValue := FormatFloat('0.00', iSize / (1024.0 * 1024.0 * 1024.0))
+    else
+    begin
+      if SizeUnit > fsuMB then
+        iSize := iSize div 1024;
+      if SizeUnit > fsuKB then
+        iSize := iSize div 1024;
+      if SizeUnit > fsuB then
+        iSize := iSize div 1024;
+      NewValue := IntToStr(iSize);
+    end;
     if FileSize = '' then
     begin
-      FileSize := intToStr(iSize);
+      FileSize := NewValue;
     end else
     begin
       if makeString then
-        FileSize := Format('%s+%d', [FileSize, iSize])
+        FileSize := Format('%s+%s', [FileSize, NewValue])
       else
         try
-          FileSize := IntToStr(strToInt(FileSize) + iSize);
+          FileSize := SumSizeStr(FileSize, NewValue, SizeUnit);
         except
         end;
     end;
@@ -414,6 +424,20 @@ begin
     fsuMB: Result := 2;
     fsuGB: Result := 3;
   end;
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+// A GB-unit size string is decimal (e.g. "4.70"), so summing multiple files'
+// sizes (multi-disc movies) needs float parsing/formatting - plain
+// StrToInt64Def would silently read it as 0 and drop that disk's size.
+function SumSizeStr(const A, B: string; SizeUnit: TFileSizeUnit): string;
+begin
+  if SizeUnit = fsuGB then
+    Result := FormatFloat('0.00', StrToFloatDef(A, 0) + StrToFloatDef(B, 0))
+  else
+    Result := IntToStr(StrToInt64Def(A, 0) + StrToInt64Def(B, 0));
 end;
 
 {-------------------------------------------------------------------------------

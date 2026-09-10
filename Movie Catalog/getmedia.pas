@@ -388,7 +388,7 @@ begin
       if (not MergeInfo) or (Media.Value[mediaSize] = '') then
         Media.Value[mediaSize] := SizeStr
       else
-        Media.Value[mediaSize] := IntToStr(StrToInt64Def(Media.Value[mediaSize], 0) + StrToInt64Def(SizeStr, 0));
+        Media.Value[mediaSize] := SumSizeStr(Media.Value[mediaSize], SizeStr, SizeUnit);
     if (MediaFilter = nil) or MediaFilter.Value[mediaDisks] then
       if not MergeInfo then
         Media.Value[mediaDisks] := IntToStr(Disks)
@@ -766,7 +766,7 @@ begin
             end else
             begin
               if (Media.Value[mediaSize] <> '') then
-                ESize.Text := IntToStr(StrToInt64Def(ESize.Text, 0) + StrToInt64Def(Media.Value[mediaSize], 0))
+                ESize.Text := SumSizeStr(ESize.Text, Media.Value[mediaSize], ImportSizeUnit)
               else if ImportAllowClear then
                 ESize.Text := '';
             end;
@@ -783,6 +783,13 @@ begin
         FrmMovie.EFilePath.Text := Media.Value[mediaPathNameExt];
       if ImportFileInURL and ((Media.Value[mediaPathNameExt] <> '') or ImportAllowClear) then
         FrmMovie.EURL.Text := Media.Value[mediaPathNameExt];
+      // Auto-fill Media Type from the file extension (e.g. ".mkv") when the
+      // field is still empty - only a starting suggestion, never overwrites
+      // a value the user already set (manually, or for a physical-media rip).
+      // Derived from mediaPathNameExt (not mediaExtWithoutDot, which is never
+      // populated here - GetDefaultMediaFilter never flags it for import).
+      if (Trim(FrmMovie.EMediaType.Text) = '') and (ExtractFileExt(Media.Value[mediaPathNameExt]) <> '') then
+        FrmMovie.EMediaType.Text := LowerCase(ExtractFileExt(Media.Value[mediaPathNameExt]));
       if ImportResolution and ((Media.Value[mediaResolution] <> '') or ImportAllowClear) then
         FrmMovie.EResolution.Text := Media.Value[mediaResolution];
       if ImportLength then
@@ -859,7 +866,7 @@ begin
                       if Value = '' then
                         Value := Media.Value[mediaSize]
                       else
-                        Value := IntToStr(StrToInt64Def(Value, 0) + StrToInt64Def(Media.Value[mediaSize], 0));
+                        Value := SumSizeStr(Value, Media.Value[mediaSize], ImportSizeUnit);
                     end else if ImportAllowClear then
                       Value := '';
                   mediaDisks:
@@ -940,7 +947,7 @@ begin
           end else
           begin
             if (Media.Value[mediaSize] <> '') then
-              Movie.SetFieldValue(fieldSize, IntToStr(StrToInt64Def(Value, 0) + StrToInt64Def(Media.Value[mediaSize], 0)))
+              Movie.SetFieldValue(fieldSize, SumSizeStr(Value, Media.Value[mediaSize], ImportSizeUnit))
             else if ImportAllowClear then
               Movie.SetFieldValue(fieldSize, '');
           end;
@@ -1040,7 +1047,7 @@ begin
                     if Value = '' then
                       Value := Media.Value[mediaSize]
                     else
-                      Value := IntToStr(StrToInt64Def(Value, 0) + StrToInt64Def(Media.Value[mediaSize], 0));
+                      Value := SumSizeStr(Value, Media.Value[mediaSize], ImportSizeUnit);
                   end else if ImportAllowClear then
                     Value := '';
                 mediaDisks:

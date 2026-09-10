@@ -1476,6 +1476,7 @@ begin
       Page := StringReplace(Page, TAG_ITEMACTORS, IfThen(LineBreak <> '', StringReplace(strActors, #13#10, LineBreak, [rfReplaceAll]), strActors), [rfReplaceAll]);
       Page := StringReplace(Page, TAG_ITEMCOUNTRY, strCountry, [rfReplaceAll]);
       Page := StringReplace(Page, TAG_ITEMYEAR, GetFieldValue(fieldYear), [rfReplaceAll]);
+      Page := StringReplace(Page, TAG_ITEMLENGTHHM, FormatLengthHM(GetFieldValue(fieldLength)), [rfReplaceAll]);
       Page := StringReplace(Page, TAG_ITEMLENGTH, GetFieldValue(fieldLength), [rfReplaceAll]);
       Page := StringReplace(Page, TAG_ITEMCATEGORY, strCategory, [rfReplaceAll]);
       Page := StringReplace(Page, TAG_ITEMCERTIFICATION, strCertification, [rfReplaceAll]);

@@ -12959,16 +12959,16 @@ object MainWindow: TMainWindow
       BorderStyle = bsNone
       Caption = 'Find'
       CloseButtonWhenDocked = True
-      ClientAreaHeight = 82
-      ClientAreaWidth = 733
+      ClientAreaHeight = 56
+      ClientAreaWidth = 755
       DefaultDock = DockMainTop
       DockableTo = [dpTop, dpBottom]
       DockPos = 0
       DragHandleStyle = dhDouble
       HideWhenInactive = False
-      MaxClientHeight = 82
-      MinClientHeight = 82
-      MinClientWidth = 751
+      MaxClientHeight = 56
+      MinClientHeight = 56
+      MinClientWidth = 773
       TabOrder = 0
       Visible = False
       OnVisibleChanged = ToolbarFindVisibleChanged
@@ -13071,38 +13071,6 @@ object MainWindow: TMainWindow
         DropDownMenu = PopupOperators
         TabOrder = 2
       end
-      object LChecks: TLabel
-        Left = 4
-        Top = 58
-        Width = 61
-        Height = 13
-        Caption = #86#233#114#105#102#105#99#97#116#105#111#110#115' :'
-        Transparent = True
-      end
-      object BtnFindDuplicates: TCorelButton
-        Left = 101
-        Top = 53
-        Width = 130
-        Height = 23
-        Action = ActionFindDuplicates
-        TabOrder = 8
-      end
-      object BtnSelectNoPicture: TCorelButton
-        Left = 235
-        Top = 53
-        Width = 110
-        Height = 23
-        Action = ActionSelectNoPicture
-        TabOrder = 9
-      end
-      object BtnSelectNoDescription: TCorelButton
-        Left = 349
-        Top = 53
-        Width = 130
-        Height = 23
-        Action = ActionSelectNoDescription
-        TabOrder = 10
-      end
     end
   end
   object DockRightExtras: TTBXDock
@@ -13149,6 +13117,46 @@ object MainWindow: TMainWindow
       end>
     PopupMenu = PopupToolbar
     UseSystemFont = False
+    object BtnFindDuplicates: TCorelButton
+      Left = 600
+      Top = 5
+      Width = 70
+      Height = 17
+      Action = ActionFindDuplicates
+      TabOrder = 0
+    end
+    object BtnSelectNoPicture: TCorelButton
+      Left = 674
+      Top = 5
+      Width = 85
+      Height = 17
+      Action = ActionSelectNoPicture
+      TabOrder = 1
+    end
+    object BtnSelectNoDescription: TCorelButton
+      Left = 763
+      Top = 5
+      Width = 95
+      Height = 17
+      Action = ActionSelectNoDescription
+      TabOrder = 2
+    end
+    object BtnSelectNoMediaType: TCorelButton
+      Left = 862
+      Top = 5
+      Width = 80
+      Height = 17
+      Action = ActionSelectNoMediaType
+      TabOrder = 3
+    end
+    object BtnSelectAviMp4: TCorelButton
+      Left = 946
+      Top = 5
+      Width = 100
+      Height = 17
+      Action = ActionSelectAviMp4
+      TabOrder = 4
+    end
   end
   object ActionList1: TActionList
     Left = 16
@@ -13497,6 +13505,20 @@ object MainWindow: TMainWindow
         'ription est vide'
       OnExecute = ActionSelectNoDescriptionExecute
     end
+    object ActionSelectNoMediaType: TAction
+      Category = 'Movie'
+      Caption = 'Sans support'
+      Hint = 'Films sans type de support|Affiche seulement les films dont le ' +
+        'type de support n'#39'est pas renseign'#233
+      OnExecute = ActionSelectNoMediaTypeExecute
+    end
+    object ActionSelectAviMp4: TAction
+      Category = 'Movie'
+      Caption = 'Fichiers AVI/MP4'
+      Hint = 'Fichiers AVI ou MP4|Affiche seulement les films dont le fichier' +
+        ' est en .avi ou .mp4'
+      OnExecute = ActionSelectAviMp4Execute
+    end
     object ActionPicSaveAs: TAction
       Category = 'Picture'
       Caption = 'Save &as...'
@@ -13826,6 +13848,12 @@ object MainWindow: TMainWindow
       end
       object MnuMlpNoDesc: TTBXItem
         Action = ActionSelectNoDescription
+      end
+      object MnuMlpNoMediaType: TTBXItem
+        Action = ActionSelectNoMediaType
+      end
+      object MnuMlpAviMp4: TTBXItem
+        Action = ActionSelectAviMp4
       end
     end
     object MnuMlp__3: TTBXSeparatorItem

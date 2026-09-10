@@ -527,7 +527,8 @@ type
   // Non-text filter modes for the "duplicates / no cover / no description"
   // verification buttons, so they filter the list exactly like a classic
   // search does instead of merely selecting matches within it.
-  TMovieFilterSpecialMode = (mfsNone, mfsDuplicates, mfsNoPicture, mfsNoDescription);
+  TMovieFilterSpecialMode = (mfsNone, mfsDuplicates, mfsNoPicture, mfsNoDescription,
+    mfsNoMediaType, mfsAviMp4);
 
   TMovieFilter = class(TObject)
   public
@@ -587,6 +588,12 @@ type
   public
     CurrentCatalogFile: string;
     SavingCatalog: Boolean; // Used to know if we are saving movies to catalog
+    // Set by a caller doing many sequential Adds (e.g. a drag-drop batch
+    // import) that already sorted the list once up front and only ever
+    // appends strictly-increasing numbers afterwards, so MaxNumber/
+    // FirstFreeNumber can skip re-sorting the whole list on every single
+    // call instead of once per added movie.
+    SkipAutoSort: Boolean;
     MovieProperties: TMovieProperties;
     CustomFieldsProperties: TCustomFieldsProperties;
 
@@ -4801,6 +4808,11 @@ begin
          (Movie.Picture.GetPictureStatus(Movie.MovieList.CurrentCatalogFile) = mpsNone));
     mfsNoDescription:
       Result := Trim(Movie.strDescription) = '';
+    mfsNoMediaType:
+      Result := Trim(Movie.strMediaType) = '';
+    mfsAviMp4:
+      Result := SameText(ExtractFileExt(Movie.strFilePath), '.avi') or
+        SameText(ExtractFileExt(Movie.strFilePath), '.mp4');
   else
     if SearchExpression <> nil then
       Result := (Value = '') or (SearchExpression.EvalAsBoolean(Movie))
@@ -5790,7 +5802,7 @@ end;
 
 function TMovieList.MaxNumber(ListIsSorted: Boolean): Integer;
 begin
-  if not ListIsSorted then
+  if not (ListIsSorted or SkipAutoSort) then
     Sort(fieldNumber);
   if Count = 0 then
     Result := 0
@@ -5805,7 +5817,7 @@ function TMovieList.FirstFreeNumber(ListIsSorted: Boolean): Integer;
 var
   i, Prev: Integer;
 begin
-  if not ListIsSorted then
+  if not (ListIsSorted or SkipAutoSort) then
     Sort(fieldNumber);
   Prev := 0;
   for i := 0 to Count-1 do
@@ -6046,6 +6058,9 @@ var
   i: Integer;
 begin
   Sort(fieldNumber);
+  // The increments below can leave the array out of number order again, so
+  // a caller mid-batch (SkipAutoSort=True) must not skip the next real sort.
+  SkipAutoSort := False;
   for i := 0 to Count-1 do
     if Exclude <> Items[i] then
       with TMovie(Items[i]) do

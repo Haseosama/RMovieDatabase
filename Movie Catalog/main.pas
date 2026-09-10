@@ -489,6 +489,8 @@ type
     procedure ActionFindDuplicatesExecute(Sender: TObject);
     procedure ActionSelectNoPictureExecute(Sender: TObject);
     procedure ActionSelectNoDescriptionExecute(Sender: TObject);
+    procedure ActionSelectNoMediaTypeExecute(Sender: TObject);
+    procedure ActionSelectAviMp4Execute(Sender: TObject);
     procedure ActionMovieCheckExecute(Sender: TObject);
     procedure ActionMovieUncheckExecute(Sender: TObject);
     procedure ActionMovieSelTaggedExecute(Sender: TObject);
@@ -662,6 +664,7 @@ type
     FSelectedURL:       TAntJvComboEditXP;
     FURL:               string;
     FCancelDragDrop:    Boolean;
+    FBatchAddingMovies: Boolean;
     FMouseMovieListX:   Integer;
     FMouseMovieListY:   Integer;
     FMouseHTMLViewerX:  Integer;
@@ -1285,6 +1288,10 @@ begin
   case NumberWin.grpNotUnique.ItemIndex of
     1:
       begin
+        // Reassigning Existing's number out of sequence can leave the array
+        // out of number order, so a caller mid-batch (SkipAutoSort=True)
+        // must not skip the sort here, nor skip it on the next lookup.
+        MovieList.SkipAutoSort := False;
         Existing := MovieList.Find(NumberWin.ENumber.AsInteger);
         if Existing <> nil then
         begin
@@ -3044,7 +3051,7 @@ begin
   TBCustomLoadPositionsAllComponents(Self, XmlReadInt, XmlReadString, Settings.rMain.Toolbars);
 
   // Fix DPI problem on ToolbarFind
-  ToolbarFind.MaxClientHeight := Trunc(82 * Self.PixelsPerInch / 96 + (Self.PixelsPerInch - 96) * 0.15);
+  ToolbarFind.MaxClientHeight := Trunc(56 * Self.PixelsPerInch / 96 + (Self.PixelsPerInch - 96) * 0.15);
   ToolbarFind.MinClientHeight := ToolbarFind.MaxClientHeight;
   ToolbarFind.MinClientWidth := Trunc(751 * Self.PixelsPerInch / 96 + (Self.PixelsPerInch - 96) * 1.3);
   ToolbarFind.ClientAreaHeight := ToolbarFind.MinClientHeight;
@@ -3132,6 +3139,7 @@ begin
       FrmMovieExtras.ThumbsSizer.Position := ExtrasThumbsSize;
       FrmMovieExtras.ThumbsDisplayTitle.Checked := ExtrasThumbsDisplayTitle;
       FrmMovieExtras.ThumbsDisplayInfo.Checked := ExtrasThumbsDisplayInfo;
+      FrmMovieExtras.ThumbsListMode.Checked := ExtrasListMode;
 
       if GridMode then
         ActionToolsGridExecute(nil);
@@ -3257,6 +3265,7 @@ begin
       ExtrasThumbsSize := FrmMovieExtras.ThumbsSizer.Position;
       ExtrasThumbsDisplayTitle := FrmMovieExtras.ThumbsDisplayTitle.Checked;
       ExtrasThumbsDisplayInfo := FrmMovieExtras.ThumbsDisplayInfo.Checked;
+      ExtrasListMode := FrmMovieExtras.ThumbsListMode.Checked;
       //SaveColumnSettings; //--> Not needed here, done before during catalog closing
 
       // Do not save SortField, GroupField, FindField here.
@@ -3456,8 +3465,12 @@ begin
     FrmMovie.EndUpdate;
 
     if rMovieInformation.PictureBackground = clDefault then
-      ScrollBox1.Color := clBtnFace
-    else
+    begin
+      if DarkTheme.DarkThemeEnabled then
+        ScrollBox1.Color := DarkTheme.DarkBgForm
+      else
+        ScrollBox1.Color := clBtnFace;
+    end else
       ScrollBox1.Color := rMovieInformation.PictureBackground;
 
     if rMovieInformation.PictureFitWindow then
@@ -5970,6 +5983,68 @@ end;
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
 
+procedure TMainWindow.ActionSelectNoMediaTypeExecute(Sender: TObject);
+var
+  i, MovieCount: Integer;
+  Movie: TMovie;
+begin
+  ClearSpecialFilter;
+  MovieCount := 0;
+  for i := 0 to MovieList.Count - 1 do
+  begin
+    Movie := MovieList.Items[i];
+    if Trim(Movie.strMediaType) = '' then
+      Inc(MovieCount);
+  end;
+
+  if MovieCount = 0 then
+  begin
+    MessageWin.Execute('Tous les films ont un type de support.', mtInformation, [mbOk]);
+    Exit;
+  end;
+
+  FSpecialFilterMode := mfsNoMediaType;
+  ActionFindDisplay.Checked := True;
+  RefreshMovieList;
+  MessageWin.Execute(Format('%d film(s) sans type de support affich' + #233 + '(s).', [MovieCount]),
+    mtInformation, [mbOk]);
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+procedure TMainWindow.ActionSelectAviMp4Execute(Sender: TObject);
+var
+  i, MovieCount: Integer;
+  Movie: TMovie;
+  Ext: string;
+begin
+  ClearSpecialFilter;
+  MovieCount := 0;
+  for i := 0 to MovieList.Count - 1 do
+  begin
+    Movie := MovieList.Items[i];
+    Ext := ExtractFileExt(Movie.strFilePath);
+    if SameText(Ext, '.avi') or SameText(Ext, '.mp4') then
+      Inc(MovieCount);
+  end;
+
+  if MovieCount = 0 then
+  begin
+    MessageWin.Execute('Aucun film avec un fichier .avi ou .mp4.', mtInformation, [mbOk]);
+    Exit;
+  end;
+
+  FSpecialFilterMode := mfsAviMp4;
+  ActionFindDisplay.Checked := True;
+  RefreshMovieList;
+  MessageWin.Execute(Format('%d film(s) avec un fichier .avi ou .mp4 affich' + #233 + '(s).', [MovieCount]),
+    mtInformation, [mbOk]);
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
 procedure TMainWindow.ActionMovieCheckExecute(Sender: TObject);
 var
   i:integer;
@@ -6177,6 +6252,12 @@ begin
         begin
           Settings.rOptions.rFolders[fuGetFromFiles].Value := ExtractFilePath(FileName);
           FSelectedURL.Text := FileName;
+          // Same auto-fill as drag-and-drop import (getmedia.pas): suggest a
+          // Media Type from the extension when browsing the movie's file path
+          // directly, but only if it's still empty.
+          if (FSelectedURL = FrmMovie.EFilePath) and (Trim(FrmMovie.EMediaType.Text) = '')
+            and (ExtractFileExt(FileName) <> '') then
+            FrmMovie.EMediaType.Text := LowerCase(ExtractFileExt(FileName));
           HTMLViewerUpdate;
         end;
     finally
@@ -6449,8 +6530,10 @@ begin
     begin
       DefBackground := DarkTheme.DarkBgForm;
       DefFontColor := DarkTheme.DarkText;
+      DarkTheme.ApplyDarkWindowThemeRecursive(Handle);
     end;
     HTMLViewerUpdate;
+    DarkTheme.ApplyDarkWindowThemeRecursive(HTMLViewer.Handle);
     DarkTheme.ForceFullRepaint(Handle);
   end;
 end;
@@ -7364,6 +7447,17 @@ begin
   ProgressWin.Execute(Self);
   ProgressWin.OnCancel := OnCancelDragDrop;
   FCancelDragDrop := False;
+  // Adding many movies in one drop: the per-file numbering lookup and
+  // thumbnail rebuild below would otherwise each redo O(n) work over the
+  // whole (possibly huge) catalog on every single file. The progress
+  // dialog covers the view for the whole loop anyway, so defer both to
+  // once at the end instead of once per file.
+  FBatchAddingMovies := Value.Count > 1;
+  if FBatchAddingMovies then
+  begin
+    MovieList.Sort(fieldNumber);
+    MovieList.SkipAutoSort := True;
+  end;
   try
     with Settings.rOptions.rMovieInformation do
     begin
@@ -7575,6 +7669,12 @@ begin
     ProgressWin.OnCancel := nil;
     ProgressWin.Close;
     ProgressWin.AutoUpdateTextProgress := True;
+    if FBatchAddingMovies then
+    begin
+      MovieList.SkipAutoSort := False;
+      FBatchAddingMovies := False;
+      ThumbsViewerStart;
+    end;
   end;
   Application.ProcessMessages;
 
@@ -9073,8 +9173,9 @@ function TMainWindow.GenerateHTMLCurrentMovie : string;
 var
   LineBreak: string;
   i, n, c: integer;
-  HTMLPicAttr, HTMLExtraPicAttr, ATag: string;
+  HTMLPicAttr, HTMLExtraPicAttr, ATag, CountryName: string;
   Found: Boolean;
+  CountryList: TStringList;
 
   function Highlight(Text: string) : string;
   var
@@ -9195,9 +9296,35 @@ begin
         else if ATag = TAG_ITEMWRITER then Result := Result + GetV(fieldWriter, EWriter.Text)
         else if ATag = TAG_ITEMCOMPOSER then Result := Result + GetV(fieldComposer, EComposer.Text)
         else if ATag = TAG_ITEMACTORS then Result := Result + GetV(fieldActors, EActors.Text, True)
+        else if ATag = TAG_ITEMCOUNTRYFLAGS then
+        begin
+          // One country can list several values, historically joined with
+          // "/" ("Chinois/Hong-Kong"), ", " ("France, USA") or a bare ","
+          // with no space ("Suedois,Hollandais,Francais") in this catalog -
+          // a single combined image per exact combination doesn't scale, so
+          // normalize all of these to ", " and emit one <img> per individual
+          // country, silently skipping any without a matching
+          // Flags/<Country>.png (rather than a broken-image icon).
+          CountryName := StringReplace(ECountry.Text, '/', ',', [rfReplaceAll]);
+          CountryName := StringReplace(CountryName, ', ', ',', [rfReplaceAll]);
+          CountryName := StringReplace(CountryName, ',', ', ', [rfReplaceAll]);
+          CountryList := GetMultiValuesSimple(CountryName, ', ');
+          try
+            for c := 0 to CountryList.Count - 1 do
+            begin
+              CountryName := Trim(CountryList.Strings[c]);
+              if (CountryName <> '') and
+                 FileExists(ExtractFilePath(HTMLTemplateFileRef) + 'Flags\' + CountryName + '.png') then
+                Result := Result + Format('<img src="Flags/%s.png" height="19" align="middle"/>', [CountryName]);
+            end;
+          finally
+            CountryList.Free;
+          end;
+        end
         else if ATag = TAG_ITEMCOUNTRY then Result := Result + GetV(fieldCountry, ECountry.Text)
         else if ATag = TAG_ITEMYEAR then Result := Result + GetV(fieldYear, EYear.Text)
         else if ATag = TAG_ITEMLENGTH then Result := Result + GetV(fieldLength, ELength.Text)
+        else if ATag = TAG_ITEMLENGTHHM then Result := Result + GetV(fieldLength, FormatLengthHM(ELength.Text))
         else if ATag = TAG_ITEMCATEGORY then Result := Result + GetV(fieldCategory, ECategory.Text)
         else if ATag = TAG_ITEMCERTIFICATION then Result := Result + GetV(fieldCertification, ECertification.Text)
         else if ATag = TAG_ITEMURL then Result := Result + GetV(fieldURL, EURL.Text)
@@ -10420,6 +10547,13 @@ var
   Item: TElTreeItem;
   Group: PSmartGroup;
 begin
+  // While adding many movies in a row (drag-drop batch import), this full
+  // rebuild + thumb-thread stop/restart would otherwise run once per file
+  // added, which is wasted work (the progress dialog covers the view
+  // anyway) and repeated thread churn that scales with catalog size. The
+  // batch caller does one real ThumbsViewerStart after it finishes.
+  if FBatchAddingMovies then
+    Exit;
   ThumbsViewerStop;
   ThumbsViewer.OnCellSelectedChange := nil;
   if ActionDisplayThumbnails.Checked then

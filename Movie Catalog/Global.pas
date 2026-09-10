@@ -31,7 +31,7 @@ implementation
 uses
   Windows,
 
-  functions_files, functions_str;
+  ConstValues, functions_files, functions_str;
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
@@ -42,7 +42,7 @@ var
 begin
   Zero := Integer('0');
   if CurVersion = '' then
-    CurVersion := Settings.version;
+    CurVersion := strScriptEngineVersion;
   Result := False;
   if Major < (Integer(CurVersion[1]) - Zero) then
     Result := True
@@ -66,7 +66,7 @@ var
 begin
   Assert(False, 'Never tested');
   if CurVersion = '' then
-    CurVersion := Settings.version;
+    CurVersion := strScriptEngineVersion;
   Split(AVersion, '.', Major, s, True);
   AVersion := s;
   Split(Aversion, '.', Minor, s, True);

@@ -125,7 +125,7 @@ inherited OptionsWin: TOptionsWin
       end
       object Bevel6: TBevel
         Left = 8
-        Top = 280
+        Top = 296
         Width = 444
         Height = 9
         Anchors = [akLeft, akTop, akRight]
@@ -133,7 +133,7 @@ inherited OptionsWin: TOptionsWin
       end
       object LHStartup: TLabel
         Left = 0
-        Top = 280
+        Top = 296
         Width = 34
         Height = 13
         Caption = 'Startup'
@@ -184,7 +184,7 @@ inherited OptionsWin: TOptionsWin
       end
       object CBLogo: TCheckBox
         Left = 8
-        Top = 304
+        Top = 320
         Width = 442
         Height = 17
         Anchors = [akLeft, akTop, akRight]

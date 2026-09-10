@@ -86,7 +86,7 @@ object MovieFrameExtras: TMovieFrameExtras
         object ThumbsSizer: TTrackBar
           Left = -4
           Top = -3
-          Width = 93
+          Width = 60
           Height = 25
           Hint = '|Change size of pictures'
           Anchors = [akLeft, akBottom]
@@ -106,9 +106,9 @@ object MovieFrameExtras: TMovieFrameExtras
           OnChange = ThumbsSizerChange
         end
         object ThumbsDisplayTitle: TCheckBox
-          Left = 86
+          Left = 56
           Top = 3
-          Width = 56
+          Width = 46
           Height = 17
           Hint = '|Display extra title'
           TabStop = False
@@ -117,15 +117,26 @@ object MovieFrameExtras: TMovieFrameExtras
           OnClick = ThumbsDisplayTitleClick
         end
         object ThumbsDisplayInfo: TCheckBox
-          Left = 142
+          Left = 104
           Top = 3
-          Width = 56
+          Width = 40
           Height = 17
           Hint = '|Display extra info'
           TabStop = False
           Caption = 'Info'
           TabOrder = 3
           OnClick = ThumbsDisplayInfoClick
+        end
+        object ThumbsListMode: TCheckBox
+          Left = 146
+          Top = 3
+          Width = 52
+          Height = 17
+          Hint = '|Display extras as a compact list'
+          TabStop = False
+          Caption = 'List'
+          TabOrder = 4
+          OnClick = ThumbsListModeClick
         end
       end
       object ThumbsViewer: TrkSmartView

@@ -9,7 +9,14 @@ uses
 -------------------------------------------------------------------------------}
 
 const
-  strDate = '2026-09-02';
+  strDate = '2026-09-08';
+  // Baseline feature/API version the scripting engine (CheckVersion in
+  // Global.pas) checks scripts against. This fork's scripting engine is
+  // unchanged from Ant Movie Catalog 4.2.3.3, so this stays fixed at that
+  // value regardless of RMovieDatabase's own product version (strFullVersion)
+  // - otherwise every "Requires=4.x.x" search/import script would fail its
+  // own CheckVersion(4,x,x) gate against our much lower 1.x product version.
+  strScriptEngineVersion = '4.2.3';
   strErrorParenthesis = '< ?()? >';
   defaultSep = ',';
   defaultExtraSepImport = '<+>';
@@ -289,9 +296,11 @@ const
   TAG_ITEMDIRECTOR           ='$$ITEM_DIRECTOR';
   TAG_ITEMPRODUCER           ='$$ITEM_PRODUCER';
   TAG_ITEMCOUNTRY            ='$$ITEM_COUNTRY';
+  TAG_ITEMCOUNTRYFLAGS       ='$$ITEM_COUNTRY_FLAGS';
   TAG_ITEMCATEGORY           ='$$ITEM_CATEGORY';
   TAG_ITEMYEAR               ='$$ITEM_YEAR';
   TAG_ITEMLENGTH             ='$$ITEM_LENGTH';
+  TAG_ITEMLENGTHHM           ='$$ITEM_LENGTH_HM';
   TAG_ITEMACTORS             ='$$ITEM_ACTORS';
   TAG_ITEMURL                ='$$ITEM_URL';
   TAG_ITEMDESCRIPTION        ='$$ITEM_DESCRIPTION';
@@ -445,6 +454,7 @@ var
   strFilterFileName: TStringList;
 
 function GetExtVideo: String;
+function FormatLengthHM(const Minutes: string): string;
 
 {-------------------------------------------------------------------------------
 -------------------------------------------------------------------------------}
@@ -463,6 +473,20 @@ begin
     Result := extVideo[0];
   for i := 1 to Length(extVideo)-1 do
     Result := Result + ' ' + extVideo[i];
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+function FormatLengthHM(const Minutes: string): string;
+var
+  iMinutes: Integer;
+begin
+  iMinutes := StrToIntDef(Minutes, -1);
+  if iMinutes < 0 then
+    Result := ''
+  else
+    Result := IntToStr(iMinutes div 60) + 'h' + Format('%.2d', [iMinutes mod 60]);
 end;
 
 {-------------------------------------------------------------------------------
@@ -558,8 +582,10 @@ initialization
   strListTags.Add(TAG_ITEMWRITER);       
   strListTags.Add(TAG_ITEMCOMPOSER);
   strListTags.Add(TAG_ITEMACTORS);
-  strListTags.Add(TAG_ITEMCOUNTRY);      
+  strListTags.Add(TAG_ITEMCOUNTRYFLAGS);
+  strListTags.Add(TAG_ITEMCOUNTRY);
   strListTags.Add(TAG_ITEMYEAR);           
+  strListTags.Add(TAG_ITEMLENGTHHM);
   strListTags.Add(TAG_ITEMLENGTH);
   strListTags.Add(TAG_ITEMCATEGORY);
   strListTags.Add(TAG_ITEMCERTIFICATION);   

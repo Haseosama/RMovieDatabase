@@ -238,6 +238,8 @@ type
     procedure tabScriptInfoChange(Sender: TObject; NewTab: Integer; var AllowChange: Boolean);
     procedure TBMRUList1Click(Sender: TObject; const Filename: string);
     procedure lstScriptsKeyPress(Sender: TObject; var Key: Char);
+    procedure lstScriptsKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure ActionViewToggleHiddenExecute(Sender: TObject);
     procedure lstScriptsCustomDrawItem(Sender: TCustomListView;
       Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
     procedure lstLimitFieldsMouseDown(Sender: TObject;
@@ -258,6 +260,8 @@ type
     FWorkMode: TScriptWorkMode;
     LastSearch: string;
     FScripts: TScriptList;
+    FHiddenScripts: TStringList;
+    FShowHiddenScripts: Boolean;
     FDebugPlugin: TDebugPlugin;
     FMedia: TMedia;
     FRegExpr: TRegExpr;
@@ -348,7 +352,7 @@ uses
   functions_sys, functions_gui, functions_xml,
   getscript_picktree, getscript_picklist, getscript_results,
   getscript_properties, getscript_xml, getscript_stringlistex,
-  ProgramSettings, listform, threaddownload;
+  ProgramSettings, listform, threaddownload, DarkTheme;
 
 {$R *.dfm}
 
@@ -432,6 +436,7 @@ begin
   ActionViewList.ImageIndex := Ord(ICON_VIEWLIST);
   ActionViewDetailed.ImageIndex := Ord(ICON_VIEWDETAIL);
   lstScripts.SmallImages := ToolbarImages;
+  lstScripts.OnKeyDown := lstScriptsKeyDown;
   MemoMsgWin := TMemoWin.Create(Self);
   PickTreeWin := TPickTreeWin.Create(Self);
   PickListWin := TPickListWin.Create(Self);
@@ -647,6 +652,7 @@ begin
   FreeAndNil(ListWin);
   FreeAndNil(FCurrentFile);
   FreeAndNil(FScripts);
+  FreeAndNil(FHiddenScripts);
   FreeAndNil(FDebugPlugin);
   // ifps
   FScript.Free;
@@ -733,6 +739,7 @@ begin
     finally
       L.Free;
     end;
+    FHiddenScripts.DelimitedText := HiddenScripts;
     if TViewStyle(ListViewStyle) = vsReport then
       ActionViewDetailed.Execute
     else
@@ -814,6 +821,7 @@ begin
           LangFilterExcl := LangFilterExcl + '|';
         LangFilterExcl := LangFilterExcl + FScripts.Languages[i];
       end;
+    HiddenScripts := FHiddenScripts.DelimitedText;
     ListViewStyle := Ord(lstScripts.ViewStyle);
     ScriptMRU.Assign(TBMRUList1.Items);
   end; // with
@@ -1093,6 +1101,48 @@ procedure TGetScriptWin.lstScriptsKeyPress(Sender: TObject; var Key: Char);
 begin
   if Word(Key) = VK_RETURN then
     ActionDebugRun.Execute;
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+// Delete on the selected script toggles it hidden/shown from the script list
+// (per Outils > Scripting) - unhide by checking "Afficher les scripts masques"
+// in the language filter dropdown, select the "(masque)" entry and press
+// Delete again.
+procedure TGetScriptWin.lstScriptsKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  Item: TListItem;
+  Script: TScriptInfo;
+  idx: Integer;
+begin
+  if (Key = VK_DELETE) and (Shift = []) then
+  begin
+    Item := lstScripts.Selected;
+    if (Item <> nil) and (Item.Data <> nil) then
+    begin
+      Script := TScriptInfo(Item.Data);
+      idx := FHiddenScripts.IndexOf(Script.FileName);
+      if idx = -1 then
+        FHiddenScripts.Add(Script.FileName)
+      else
+        FHiddenScripts.Delete(idx);
+      FillScripts;
+    end;
+    Key := 0;
+  end;
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+procedure TGetScriptWin.ActionViewToggleHiddenExecute(Sender: TObject);
+begin
+  if Sender is TTBXItem then
+    FShowHiddenScripts := TTBXItem(Sender).Checked
+  else
+    FShowHiddenScripts := not FShowHiddenScripts;
+  FillScripts;
 end;
 
 {-------------------------------------------------------------------------------
@@ -1883,6 +1933,10 @@ begin
     lstScripts.OnInfoTip := nil;
   end;
   lstScripts.Width := 123;
+  { Changing ViewStyle recreates the ListView's window handle, which wipes
+    out the per-handle dark-theme colors (SetWindowTheme/LVM_SETTEXTCOLOR)
+    applied once at FormCreate - reapply them to the fresh handle. }
+  ApplyDarkTheme(lstScripts);
 end;
 
 {-------------------------------------------------------------------------------
@@ -1894,6 +1948,10 @@ var
   i: Integer;
 begin
   FScripts := TScriptList.Create(strDirScripts);
+  FHiddenScripts := TStringList.Create;
+  FHiddenScripts.Delimiter := '|';
+  FHiddenScripts.Sorted := True;
+  FHiddenScripts.Duplicates := dupIgnore;
   for i := 0 to FScripts.Languages.Count-1 do
   begin
     NewItem := TTBXItem.Create(MnuScrFlt);
@@ -1905,6 +1963,13 @@ begin
     FScripts.Languages.Objects[i] := NewItem;
     MnuScrFlt.Add(NewItem);
   end;
+  MnuScrFlt.Add(TTBXSeparatorItem.Create(MnuScrFlt));
+  NewItem := TTBXItem.Create(MnuScrFlt);
+  NewItem.Caption := 'Afficher les scripts masqu' + Chr(233) + 's';
+  NewItem.OnClick := ActionViewToggleHiddenExecute;
+  NewItem.Checked := False;
+  NewItem.AutoCheck := True;
+  MnuScrFlt.Add(NewItem);
 end;
 
 {-------------------------------------------------------------------------------
@@ -1932,10 +1997,17 @@ begin
         idx := FScripts.Languages.IndexOf(CurScript.Properties.Language);
         if (CurScript.Properties.Language <> '') and (idx <> -1) and not (FScripts.Languages.Objects[idx] as TTBXItem).Checked then
           Continue;
+        if FHiddenScripts.IndexOf(CurScript.FileName) <> -1 then
+        begin
+          if not FShowHiddenScripts then
+            Continue;
+        end;
         NewItem := Add;
         NewItem.Caption := CurScript.Properties.Title;
         if NewItem.Caption = '' then
           NewItem.Caption := CurScript.FileName;
+        if FHiddenScripts.IndexOf(CurScript.FileName) <> -1 then
+          NewItem.Caption := NewItem.Caption + ' (masqu' + Chr(233) + ')';
         NewItem.SubItems.Text := CurScript.Properties.Description;
         NewItem.Data := CurScript;
         if CurScript.Properties.GetInfo then
@@ -1953,6 +2025,11 @@ begin
   end;
   lstScripts.AlphaSort;
   lstScripts.Width := 123;
+  { The vsSmallIcon/vsList/vsReport ViewStyle changes above each recreate the
+    ListView's window handle, which wipes out the per-handle dark-theme
+    colors (SetWindowTheme/LVM_SETTEXTCOLOR) applied once at FormCreate -
+    reapply them to the handle FillScripts actually leaves in place. }
+  ApplyDarkTheme(lstScripts);
 end;
 
 {-------------------------------------------------------------------------------
@@ -2297,12 +2374,18 @@ end;
 
 procedure TGetScriptWin.lstScriptsCustomDrawItem(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
 begin
-  Sender.Canvas.Font.Color := clWindowText;
+  if DarkThemeEnabled then
+    Sender.Canvas.Font.Color := DarkText
+  else
+    Sender.Canvas.Font.Color := clWindowText;
   if (Item <> nil) then
   begin
     if TScriptInfo(Item.Data).Properties.OldFormat then
     begin
-      Sender.Canvas.Font.Color := clGrayText;
+      if DarkThemeEnabled then
+        Sender.Canvas.Font.Color := DarkTextDim
+      else
+        Sender.Canvas.Font.Color := clGrayText;
     end;
   end;
   DefaultDraw := True;
