@@ -84,8 +84,10 @@ function GetRealPictureExt(AStream: TStream; const IfPNG, IfJPG, IfGIF, IfBMP, C
 function IsSameFileSize(const File1, File2: TFileName): Boolean;
 function IsSameFileAttr(const File1, File2: TFileName; const Allow1hDiff: Boolean = False; const Epsilon: Extended = OneSecond): Boolean;
 function IsSameFileDate(const File1, File2: TFileName; const Allow1hDiff: Boolean = False; const Epsilon: Extended = OneSecond): Boolean;
+function IsValidMultibyteUtf8(const S: string): Boolean;
 function StoreablePathFromWide(const WidePath: WideString): string;
 function WidenStoredPath(const S: string): WideString;
+function MakeAnsiDisplayText(const WideText: WideString): string;
 function WFileExists(const S: string): Boolean;
 function WGetFileSize64(const S: string; out Size: Int64): Boolean;
 function SelectFilesUnicodeSafe(OwnerWnd: HWND; const Filter, InitialDir, Title: string;
@@ -1161,6 +1163,34 @@ begin
   else
     Result := S; // plain ASCII, or pre-existing legacy ANSI-codepage text -
                  // exactly how this always worked before this fix.
+end;
+
+// A human-readable field (a title, not a path - so unlike StoreablePathFromWide
+// it's free to lose exact fidelity) built entirely from characters that
+// display correctly in this app's plain ANSI text controls: everything
+// that fits the current codepage is kept as-is, common "forbidden slash"
+// stand-ins (used in titles like ".hack//SIGN" since real "/" can't be in
+// a filename) are restored to a real "/" or "\", and anything else
+// unmappable becomes "_" - so this NEVER produces the mojibake a raw UTF-8
+// StoreablePathFromWide value shows when painted through an ANSI control.
+function MakeAnsiDisplayText(const WideText: WideString): string;
+var
+  i: Integer;
+  ch: WideChar;
+begin
+  Result := '';
+  for i := 1 to Length(WideText) do
+  begin
+    ch := WideText[i];
+    if WideString(AnsiString(ch)) = WideString(ch) then
+      Result := Result + string(AnsiString(ch))
+    else if (ch = WideChar($2044)) or (ch = WideChar($2215)) or (ch = WideChar($29F8)) then
+      Result := Result + '/'
+    else if (ch = WideChar($2216)) then
+      Result := Result + '\'
+    else
+      Result := Result + '_';
+  end;
 end;
 
 function WFileExists(const S: string): Boolean;

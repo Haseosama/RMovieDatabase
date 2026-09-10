@@ -357,7 +357,12 @@ begin
         Media.Value[mediaName] := Name;
     if (MediaFilter = nil) or MediaFilter.Value[mediaNameFiltered] then
       if (not MergeInfo) or (Media.Value[mediaNameFiltered] = '') then
-        Media.Value[mediaNameFiltered] := GetFilteredName(Name);
+        // This feeds the auto-filled title (unlike Name itself, which stays
+        // byte-exact since it's also used to compose the real file path) -
+        // a title has no such constraint, so give it a version that always
+        // displays correctly instead of the mojibake a raw UTF-8-stuffed
+        // Name would show when painted through this app's ANSI text boxes.
+        Media.Value[mediaNameFiltered] := GetFilteredName(MakeAnsiDisplayText(WidenStoredPath(Name)));
     if (MediaFilter = nil) or MediaFilter.Value[mediaNameExt] then
       if (not MergeInfo) or (Media.Value[mediaNameExt] = '') then
         Media.Value[mediaNameExt] := Name + Ext;
@@ -366,7 +371,7 @@ begin
         Media.Value[mediaFolder] := Folder;
     if (MediaFilter = nil) or MediaFilter.Value[mediaFolderFiltered] then
       if (not MergeInfo) or (Media.Value[mediaFolderFiltered] = '') then
-        Media.Value[mediaFolderFiltered] := GetFilteredName(Folder);
+        Media.Value[mediaFolderFiltered] := GetFilteredName(MakeAnsiDisplayText(WidenStoredPath(Folder)));
     if (MediaFilter = nil) or MediaFilter.Value[mediaExt] then
       if (not MergeInfo) or (Media.Value[mediaExt] = '') then
         Media.Value[mediaExt] := Ext;
@@ -780,7 +785,7 @@ begin
       if ImportFileName and ((Media.Value[mediaNameFiltered] <> '') or ImportAllowClear) then
         FrmMovie.EOriginalTitle.Text := Media.Value[mediaNameFiltered];
       if ImportFileInFilePath and ((Media.Value[mediaPathNameExt] <> '') or ImportAllowClear) then
-        FrmMovie.EFilePath.Text := Media.Value[mediaPathNameExt];
+        FrmMovie.SetFilePath(Media.Value[mediaPathNameExt]);
       if ImportFileInURL and ((Media.Value[mediaPathNameExt] <> '') or ImportAllowClear) then
         FrmMovie.EURL.Text := Media.Value[mediaPathNameExt];
       // Auto-fill Media Type from the file extension (e.g. ".mkv") when the

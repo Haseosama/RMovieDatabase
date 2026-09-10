@@ -6212,7 +6212,12 @@ var
   url: string;
 begin
   url := '';
-  if FSelectedURL <> nil then
+  if FSelectedURL = FrmMovie.EFilePath then
+    // EFilePath.Text may only hold a readable substitute, not the real
+    // path (see framemovie.pas' SetFilePath) - GetFilePathValue is the
+    // one that's actually safe to open.
+    url := FrmMovie.GetFilePathValue
+  else if FSelectedURL <> nil then
     url := FSelectedURL.Text
   else
     url := FURL;
@@ -6281,7 +6286,9 @@ procedure TMainWindow.ActionURLExploreExecute(Sender: TObject);
 var
   url: string;
 begin
-  if FSelectedURL <> nil then
+  if FSelectedURL = FrmMovie.EFilePath then
+    url := FrmMovie.GetFilePathValue
+  else if FSelectedURL <> nil then
     url := FSelectedURL.Text
   else
     url := FURL;
@@ -9328,7 +9335,12 @@ begin
         else if ATag = TAG_ITEMURL then Result := Result + GetV(fieldURL, EURL.Text)
         else if ATag = TAG_ITEMCOMMENTS then Result := Result + GetV(fieldComments, EComments.Text, True)
         else if ATag = TAG_ITEMDESCRIPTION then Result := Result + GetV(fieldDescription, EDescription.Text, True)
-        else if ATag = TAG_ITEMFILEPATH then Result := Result + GetV(fieldFilePath, EFilePath.Text, True)
+        // GetFilePathValue (not EFilePath.Text) - the Haseo template's
+        // "Lecture" button is a plain <a href="$$ITEM_FILEPATH">, so this
+        // needs the real functional path, not the readable-but-fake
+        // substitute EFilePath.Text shows for paths that needed one (see
+        // framemovie.pas' SetFilePath).
+        else if ATag = TAG_ITEMFILEPATH then Result := Result + GetV(fieldFilePath, FrmMovie.GetFilePathValue, True)
         else if ATag = TAG_ITEMFORMAT then Result := Result + GetV(fieldVideoFormat, EVideoFormat.Text)
         else if ATag = TAG_ITEMVIDEOFORMAT then Result := Result + GetV(fieldVideoFormat, EVideoFormat.Text)
         else if ATag = TAG_ITEMAUDIOFORMAT then Result := Result + GetV(fieldAudioFormat, EAudioFormat.Text)
@@ -9941,7 +9953,15 @@ procedure TMainWindow.HTMLViewerHotSpotClick(Sender: TObject;
   const SRC: String; var Handled: Boolean);
 begin
   Handled := True;
-  LaunchProg(SRC);
+  // SRC is whatever ended up in the template's href (e.g. the "Lecture"
+  // link's $$ITEM_FILEPATH) - for a path this app stored as UTF-8 (see
+  // functions_files.pas' StoreablePathFromWide), that's the real value
+  // now that TAG_ITEMFILEPATH uses GetFilePathValue, so open it the same
+  // Unicode-safe way as ActionURLOpenExecute.
+  if WFileExists(SRC) then
+    LaunchProg(WidenStoredPath(SRC))
+  else
+    LaunchProg(SRC);
 end;
 
 {-------------------------------------------------------------------------------

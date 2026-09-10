@@ -115,6 +115,15 @@ type
     FOnFieldValidate: TNotifyEvent;
     FOnURLButtonClick: TNotifyEvent;
     FOnURLEnter: TNotifyEvent;
+    // EFilePath must keep the exact stored value byte-for-byte on save (a
+    // path stored as UTF-8 - see functions_files.pas' StoreablePathFromWide
+    // - needs to stay exactly that to keep working), but that same raw
+    // value looks like mojibake when painted through this plain ANSI edit
+    // control. So LoadFromObject shows a readable substitute instead and
+    // remembers both here; SaveToObject writes back the real value unless
+    // the user actually typed something different in the box.
+    FFilePathActualValue: string;
+    FFilePathDisplaySubstitute: string;
 
     procedure SetAllowEdit(Value: Boolean);
 
@@ -122,6 +131,18 @@ type
     constructor Create(AOwner: TComponent); override;
     procedure SaveToObject(AMovie: TMovie; const ForceSave: Boolean = False);
     procedure LoadFromObject(AMovie: TMovie);
+    // Sets EFilePath the same way LoadFromObject does: a readable substitute
+    // if RealValue can't display correctly as-is (see GetFilePathValue),
+    // while keeping the true value for SaveToObject to write back. Use this
+    // instead of "EFilePath.Text := ..." directly wherever the file path is
+    // auto-filled from an import (getmedia.pas), not just when loading an
+    // already-saved movie.
+    procedure SetFilePath(const RealValue: string);
+    // The real value behind EFilePath - EFilePath.Text itself might only
+    // hold a readable substitute (see SetFilePath) that isn't the actual
+    // path, so anything that needs to touch the real file (playback,
+    // reveal-in-Explorer) must go through this, not EFilePath.Text.
+    function GetFilePathValue: string;
 
     procedure BeginUpdate;
     procedure EndUpdate;
@@ -151,6 +172,41 @@ begin
   FAllowEdit := True;
   FModified := False;
   FUpdateCount := 0;
+end;
+
+{-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------}
+
+procedure TMovieFrame.SetFilePath(const RealValue: string);
+begin
+  // A path this app couldn't represent as ANSI text is stored as UTF-8
+  // bytes (see functions_files.pas' StoreablePathFromWide) - painting
+  // those raw bytes through this plain ANSI edit control looks like
+  // mojibake. EFilePath is a closed third-party control (no source in
+  // this tree) that turned out to paint its own text rather than the
+  // native window's, so a raw SetWindowTextW has no visible effect -
+  // show a readable substitute instead, and remember both values so
+  // SaveToObject can tell a real edit from an untouched box.
+  if IsValidMultibyteUtf8(RealValue) then
+  begin
+    FFilePathActualValue := RealValue;
+    FFilePathDisplaySubstitute := MakeAnsiDisplayText(WidenStoredPath(RealValue));
+    EFilePath.Text := FFilePathDisplaySubstitute;
+  end
+  else
+  begin
+    FFilePathActualValue := '';
+    FFilePathDisplaySubstitute := '';
+    EFilePath.Text := RealValue;
+  end;
+end;
+
+function TMovieFrame.GetFilePathValue: string;
+begin
+  if (FFilePathActualValue <> '') and (EFilePath.Text = FFilePathDisplaySubstitute) then
+    Result := FFilePathActualValue
+  else
+    Result := EFilePath.Text;
 end;
 
 {-------------------------------------------------------------------------------
@@ -209,7 +265,7 @@ begin
       EURL.Text := strURL;
       EDescription.Text := strDescription;
       EComments.Text := strComments;
-      EFilePath.Text := strFilePath;
+      SetFilePath(strFilePath);
       EVideoFormat.Text := strVideoFormat;
       EVideoBitrate.Value := iVideoBitrate;
       EAudioFormat.Text := strAudioFormat;
@@ -270,7 +326,7 @@ begin
       strURL := EURL.Text;
       strDescription := EDescription.Text;
       strComments := EComments.Text;
-      strFilePath := EFilePath.Text;
+      strFilePath := GetFilePathValue;
       strVideoFormat := EVideoFormat.Text;
       iVideoBitrate := EVideoBitrate.AsInteger;
       strAudioFormat := EAudioFormat.Text;
