@@ -9,7 +9,7 @@ uses
 -------------------------------------------------------------------------------}
 
 const
-  strDate = '2026-09-10';
+  strDate = '2026-09-13';
   // Baseline feature/API version the scripting engine (CheckVersion in
   // Global.pas) checks scripts against. This fork's scripting engine is
   // unchanged from Ant Movie Catalog 4.2.3.3, so this stays fixed at that

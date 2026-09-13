@@ -2571,6 +2571,7 @@ function GetPage(const address, referer, cookies, content, headers: string): str
 var
   UseSSL: Boolean;
   headerStrings: TStrings;
+  UAIndex: Integer;
 begin
   UseSSL := StartsText('HTTPS://', address);
   if UseSSL then
@@ -2581,11 +2582,26 @@ begin
   GetScriptWin.http.Request.ContentType := content;
   GetScriptWin.http.Request.Referer := referer;
   GetScriptWin.http.Request.CustomHeaders.Clear;
+  // Reset to the component's default before applying this call's headers, so a
+  // User-Agent set by a previous script call doesn't bleed into this one.
+  GetScriptWin.http.Request.UserAgent := 'Mozilla/5.0 (compatible; RMovieDatabase)';
   if headers <> '' then
   begin
     headerStrings := TStringList.Create();
     try
       headerStrings.Text := headers;
+      // TIdHTTP always writes its own User-Agent header from Request.UserAgent,
+      // then appends CustomHeaders verbatim with no deduplication - so a
+      // "User-Agent" line left in CustomHeaders doesn't override anything, it
+      // just rides along as a second, duplicate User-Agent header (with the
+      // real one still announcing "RMovieDatabase" first). Route it into
+      // Request.UserAgent instead so it actually takes effect.
+      UAIndex := headerStrings.IndexOfName('User-Agent');
+      if UAIndex >= 0 then
+      begin
+        GetScriptWin.http.Request.UserAgent := headerStrings.ValueFromIndex[UAIndex];
+        headerStrings.Delete(UAIndex);
+      end;
       GetScriptWin.http.Request.CustomHeaders.AddStrings(headerStrings);
     finally
       headerStrings.Free;
@@ -2641,6 +2657,7 @@ function PostPage(const address, params, content, referer: string; forceHTTP11: 
 var
   UseSSL: Boolean;
   headerStrings: TStrings;
+  UAIndex: Integer;
 begin
   UseSSL := StartsText('HTTPS://', address);
   if UseSSL then
@@ -2659,11 +2676,25 @@ begin
   else
     GetScriptWin.http.HTTPOptions := GetScriptWin.http.HTTPOptions - [hoForceEncodeParams];
   GetScriptWin.http.Request.CustomHeaders.Clear;
+  // Reset to the component's default before applying this call's headers, so a
+  // User-Agent set by a previous script call doesn't bleed into this one.
+  GetScriptWin.http.Request.UserAgent := 'Mozilla/5.0 (compatible; RMovieDatabase)';
   if headers <> '' then
   begin
     headerStrings := TStringList.Create();
     try
       headerStrings.Text := headers;
+      // Same fix as GetPage: TIdHTTP always writes its own User-Agent header
+      // from Request.UserAgent, then appends CustomHeaders verbatim with no
+      // deduplication - so a "User-Agent" line left in CustomHeaders doesn't
+      // override anything, it just rides along as a duplicate header. Route
+      // it into Request.UserAgent instead so it actually takes effect.
+      UAIndex := headerStrings.IndexOfName('User-Agent');
+      if UAIndex >= 0 then
+      begin
+        GetScriptWin.http.Request.UserAgent := headerStrings.ValueFromIndex[UAIndex];
+        headerStrings.Delete(UAIndex);
+      end;
       GetScriptWin.http.Request.CustomHeaders.AddStrings(headerStrings);
     finally
       headerStrings.Free;
