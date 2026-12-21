@@ -31,6 +31,7 @@ var
   DocsDir: String;
   UseDataDir: Boolean;
   AppVirtualDir: String;
+  DirsReady: Boolean;
 
 const
   DarkBg      = $2D2D2D; // main window/page background
@@ -173,53 +174,70 @@ begin
   ApplyDarkTheme;
 end;
 
-function NextButtonClick(CurPageID: Integer): Boolean;
+// Computed lazily, not only from NextButtonClick: Inno skips the "Select
+// Destination" page on an upgrade over an existing install and on silent
+// installs, so NextButtonClick(wpSelectDir) never ran, DataDir stayed empty and
+// "{code:GetDataDir}\Scripts" resolved to "\Scripts" - the root of C:\ - instead
+// of {commonappdata}\RMovieDatabase\Scripts.
+procedure EnsureDataDirs;
 var
   Ver: Cardinal;
-  VerMajor, VerMinor, BuildNum: Cardinal;
+  VerMajor: Cardinal;
   s: string;
+begin
+  if DirsReady then
+    Exit;
+  Ver := GetWindowsVersion();
+  VerMajor := Ver shr 24;
+  UseDataDir := (VerMajor >= 5) and (not (FileExists(ExpandConstant('{app}') + '\default.xml') or FileExists(ExpandConstant('{app}') + '\prefs.xml')));
+  if UseDataDir then
+  begin
+    DataDir := ExpandConstant('{commonappdata}') + '\' + ExpandConstant('{#DirDataName}');
+    DocsDir := ExpandConstant('{userdocs}');
+  end
+  else
+  begin
+    DataDir := ExpandConstant('{app}');
+    DocsDir := ExpandConstant('{app}');
+  end;
+  s := ExpandConstant('{app}');
+  s := ExtractRelativePath(ExtractFileDrive(s), s);
+  AppVirtualDir := ExpandConstant('{localappdata}') + '\VirtualStore\' + s;
+  DirsReady := True;
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
   if CurPageID = wpSelectDir then
   begin
-    Ver := GetWindowsVersion();
-    VerMajor := Ver shr 24;
-    VerMinor := (Ver shr 16) and $FF;
-    BuildNum := Ver and $FFFF;
-    UseDataDir := (VerMajor >= 5) and (not (FileExists(ExpandConstant('{app}') + '\default.xml') or FileExists(ExpandConstant('{app}') + '\prefs.xml')));
-    if UseDataDir then
-    begin
-      DataDir := ExpandConstant('{commonappdata}') + '\' + ExpandConstant('{#DirDataName}')
-      DocsDir := ExpandConstant('{userdocs}');
-    end
-    else
-    begin
-      DataDir := ExpandConstant('{app}');
-      DocsDir := ExpandConstant('{app}');
-    end;
-    s := ExpandConstant('{app}');
-    s := ExtractRelativePath(ExtractFileDrive(s), s);
-    AppVirtualDir := ExpandConstant('{localappdata}') + '\VirtualStore\' + s;
+    // The destination may have changed: recompute.
+    DirsReady := False;
+    EnsureDataDirs;
   end;
 end;
 
 function GetUseDataDir: Boolean;
 begin
+  EnsureDataDirs;
   Result := UseDataDir;
 end;
 
 function GetDataDir(Default: String): String;
 begin
+  EnsureDataDirs;
   Result := DataDir;
 end;
 
 function GetDocsDir(Default: String): String;
 begin
+  EnsureDataDirs;
   Result := DocsDir;
 end;
 
 function GetAppVirtualDir(Default: String): String;
 begin
+  EnsureDataDirs;
   Result := AppVirtualDir;
 end;
 
